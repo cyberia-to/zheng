@@ -13,6 +13,7 @@ use nebu::Goldilocks;
 
 use hemera::field::Goldilocks as HGoldilocks;
 use hemera::trace::{FullRoundWitnesses, RoundVisitor, SboxWitnesses};
+use hemera::{Hasher, ROUNDS_TOTAL};
 
 use lens::{Commitment, Opening};
 
