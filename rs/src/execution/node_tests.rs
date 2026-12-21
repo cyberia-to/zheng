@@ -10,7 +10,7 @@ pub(crate) fn nox_run(subject: &N, formula: &N) -> Result<(N, u64), String> {
 /// [`nox_run`], with the node jet registered when `jets`.
 pub(crate) fn nox_run_jets(subject: &N, formula: &N, jets: bool) -> Result<(N, u64), String> {
     if jets {
-        nox_run_jets_with(subject, formula, |r| jet::register(r))
+        nox_run_jets_with(subject, formula, jet::register)
     } else {
         nox_run_jets_with(subject, formula, |_| {})
     }
