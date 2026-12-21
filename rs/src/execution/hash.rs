@@ -124,7 +124,8 @@ impl Builder {
         for round in 0..ROUNDS {
             let partial = !is_full(round);
             if partial {
-                let rc = hemera::constants::ROUND_CONSTANTS_U64[NUM_EXTERNAL + round - PARTIAL_FIRST];
+                let rc =
+                    hemera::constants::ROUND_CONSTANTS_U64[NUM_EXTERNAL + round - PARTIAL_FIRST];
                 let value = self.add(&state[0], &Value::Constant(F::new(rc)), false)?;
                 let x = self.linear(&value)?;
                 state[0] = self.pow7(x);

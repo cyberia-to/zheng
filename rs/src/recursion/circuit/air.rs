@@ -74,7 +74,11 @@ impl Default for CircuitAir {
     fn default() -> Self {
         let tables = Tables::default();
         let partial = tables.partial_chain(RP);
-        let mut air = Self { tables, partial, constraints: 0 };
+        let mut air = Self {
+            tables,
+            partial,
+            constraints: 0,
+        };
         let z1 = vec![Fp3::ZERO; V1];
         let z2 = vec![Fp3::ZERO; V2];
         let p = vec![Fp3::ZERO; pre::COUNT];
@@ -149,7 +153,9 @@ impl CircuitAir {
         let y = |k: usize| &states[k]; // the state after round k − 1 (y(0) = MDS·x)
         let w = &sbox[PARTIAL_FIRST..PARTIAL_END];
         let mut rows = [[Goldilocks::ZERO; 48]; PERM_ROWS];
-        let put = |r: &mut [Goldilocks; 48], at: usize, v: &[Goldilocks]| r[at..at + v.len()].copy_from_slice(v);
+        let put = |r: &mut [Goldilocks; 48], at: usize, v: &[Goldilocks]| {
+            r[at..at + v.len()].copy_from_slice(v)
+        };
         put(&mut rows[0], PX, x);
         put(&mut rows[0], PY1, y(1));
         put(&mut rows[0], PY2, y(2));
@@ -254,7 +260,11 @@ impl CircuitAir {
         // row 2: y6 and w_0..w_31 | w_32..w_47, y7 — the 48 partial rounds
         // are the chain `self.partial` over y6 and the S-box outputs
         let y6c = &l[PY6..PY6 + 16];
-        let wv: Vec<T> = l[PW..PW + 32].iter().chain(&n[PW2..PW2 + 16]).copied().collect();
+        let wv: Vec<T> = l[PW..PW + 32]
+            .iter()
+            .chain(&n[PW2..PW2 + 16])
+            .copied()
+            .collect();
         for k in 0..RP {
             let u = self.lin(k, 0, y6c, &wv) + T::from_base(self.tables.rc[PARTIAL_FIRST + k][0]);
             out.push(ph[2] * (wv[k] - pow7(u)));

@@ -98,7 +98,13 @@ fn bits_rows(b: &mut Builder, base: usize, v: u64) {
 
 /// The permutation rows of a block (phases 2..=27) for `input`; the
 /// output row's slot 0 carries the output under `id`.
-fn perm_rows(b: &mut Builder, t: &Tables, base: usize, input: &[Goldilocks; 16], id: u64) -> [u64; 4] {
+fn perm_rows(
+    b: &mut Builder,
+    t: &Tables,
+    base: usize,
+    input: &[Goldilocks; 16],
+    id: u64,
+) -> [u64; 4] {
     let (states, sbox) = t.trace(input);
     for (i, &x) in input.iter().enumerate() {
         b.setf(base + PH_MDS, STATE + i, x);

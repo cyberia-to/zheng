@@ -292,7 +292,15 @@ fn build() -> CCSInstance {
         rc.push((round_sel(PARTIAL_FIRST + pr), neg(partial_rc(pr))));
     }
     b.put(P, ROW_PI, &pi);
-    b.put(P, ROW_KAPPA, &[(IDX_KAPPA, one()), (sel(15), m1()), (round_sel(NUM_ROUNDS - 1), one())]);
+    b.put(
+        P,
+        ROW_KAPPA,
+        &[
+            (IDX_KAPPA, one()),
+            (sel(15), m1()),
+            (round_sel(NUM_ROUNDS - 1), one()),
+        ],
+    );
     b.put(P, ROW_RC, &rc);
 
     // ── Poseidon2 partial round (gate π), slot family 0 on rows 84..104 ─────

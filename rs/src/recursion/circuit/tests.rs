@@ -125,7 +125,12 @@ fn recorded_run(log_domain: u32, arity: crate::recursion::word::Arity) {
     let (_, p2, _) = generate(&b2, &air, n).unwrap();
     assert_eq!(p.digest(), p2.digest());
     // a tampered cell violates the circuit (or the memory)
-    for (r, c) in [(0usize, gate_out(0)), (b.gates.len() / 4 + 1, BACC), (b.rows() - 1, PY12), (b.rows() - 4, PW + 2)] {
+    for (r, c) in [
+        (0usize, gate_out(0)),
+        (b.gates.len() / 4 + 1, BACC),
+        (b.rows() - 1, PY12),
+        (b.rows() - 4, PW + 2),
+    ] {
         let mut bad = t1.clone();
         bad.row_mut(r)[c] += Goldilocks::ONE;
         let t2b = phase2(&bad, &p, alpha, beta);
@@ -400,4 +405,3 @@ fn the_decomposition_refuses_non_canonical_and_non_boolean_digits() {
         &[r0 + 1, r0 + 2, r0 + 3]
     ));
 }
-

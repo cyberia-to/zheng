@@ -85,9 +85,15 @@ impl KeyOut {
 
 /// The permutation rows of every block, chain by chain, in threads.
 fn perm_cells(b: &Builder, air: &CircuitAir) -> Vec<[[Goldilocks; 48]; PERM_ROWS]> {
-    let xs: Vec<&[Goldilocks; crate::recursion::perm::WIDTH]> = b.chains.iter().flat_map(|ch| ch.blocks.iter().map(|blk| &blk.x)).collect();
+    let xs: Vec<&[Goldilocks; crate::recursion::perm::WIDTH]> = b
+        .chains
+        .iter()
+        .flat_map(|ch| ch.blocks.iter().map(|blk| &blk.x))
+        .collect();
     let mut out = vec![[[Goldilocks::ZERO; 48]; PERM_ROWS]; xs.len()];
-    let threads = std::thread::available_parallelism().map_or(1, |x| x.get()).min(16);
+    let threads = std::thread::available_parallelism()
+        .map_or(1, |x| x.get())
+        .min(16);
     let chunk = xs.len().div_ceil(threads).max(1);
     std::thread::scope(|sc| {
         for (ci, part) in out.chunks_mut(chunk).enumerate() {

@@ -742,7 +742,11 @@ mod tests {
         for (i, (inst, wit)) in steps.iter().enumerate() {
             assert!(is_satisfied(inst, wit), "honest look step {i} unsatisfied");
         }
-        assert_eq!(rows.len(), 14 * hemera::ROUNDS_TOTAL, "one root chain of 14 compressions");
+        assert_eq!(
+            rows.len(),
+            14 * hemera::ROUNDS_TOTAL,
+            "one root chain of 14 compressions"
+        );
         for (i, wit) in rows.iter().enumerate() {
             assert!(
                 is_satisfied(universal_ccs(), wit),
