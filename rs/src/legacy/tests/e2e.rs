@@ -4,8 +4,8 @@ use super::*;
 
 /// E2E: trace with Poseidon2 hash operation → hash_aux drives particle CCS.
 ///
-/// formula = [15, [1, s]] hashes subject s, producing 25 rows (tag=15)
-/// plus 1 quote row (tag=1) — 26 total.  HashAux supplies the rate (the
+/// formula = [15, [1, s]] hashes subject s, producing ROUNDS_TOTAL + 1 rows
+/// (tag=15) plus 1 quote row (tag=1) — 62 on hemera 0.4.  HashAux supplies the rate (the
 /// structural digest of s) so build_hash_steps_from_trace can replay the
 /// sponge and recover capacity elements.
 #[test]
@@ -19,8 +19,8 @@ fn e2e_hash_accumulator_roundtrip() {
 
     let mut trace = VecTrace::default();
     nox::reduce(&mut order, s, hash_f, 100, &NullCalls, &mut trace);
-    // 1 quote row + 24 round rows + 1 squeeze row
-    assert_eq!(trace.0.len(), 26);
+    // 1 quote row + hemera's rounds + 1 squeeze row (62 on hemera 0.4)
+    assert_eq!(trace.0.len(), 2 + hemera::ROUNDS_TOTAL);
 
     // Rate = structural digest of s (4 Goldilocks elements), zero-padded to 8.
     let in_digest = *order.digest(s).unwrap();
