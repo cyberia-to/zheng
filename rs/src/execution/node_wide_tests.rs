@@ -197,3 +197,45 @@ fn the_compiled_relation_is_the_formula() {
         relation.instance.num_rows, relation.instance.num_cols
     );
 }
+
+/// The nesting depth of the wide formula: the figure `specs/execution.md`
+/// and the soundness ledger quote.
+const DEPTH: usize = 35;
+
+#[test]
+fn the_formula_nests_shallowly_enough_for_a_program() {
+    fn depth(n: &N) -> usize {
+        match n {
+            N::Atom(_) => 0,
+            N::Pair(a, b) => 1 + depth(a).max(depth(b)),
+        }
+    }
+    // the statement admits 128; a program holds the formula a few levels down
+    assert_eq!(depth(formula()), DEPTH);
+}
+
+#[test]
+fn nox_depth_limit_does_not_bind_inside_the_wide_node() {
+    // The compiler evaluates at most 128 nested formulas and nox refuses past
+    // 1,000: entered under 640 nested cons operands (each one nox level), the
+    // wide formula still reduces natively, to the same digest.
+    const WRAP: usize = 640;
+    let (l, r) = ([1, 2, 3, 4, 5, 6, 7, 8], [9, 10, 11, 12, 13, 14, 15, 16]);
+    let mut program = compose(q(subject(l, r, FLAGS_ROOT)), q(formula().clone()));
+    for _ in 0..WRAP {
+        program = cons(program, q(at(0)));
+    }
+    let out = std::thread::Builder::new()
+        .stack_size(1 << 26)
+        .spawn(move || nox_run(&at(0), &program).map(|(n, _)| n))
+        .unwrap()
+        .join()
+        .unwrap()
+        .expect("nox under 640 levels");
+    let mut v = &out;
+    for _ in 0..WRAP {
+        let N::Pair(a, _) = v else { panic!("wrapper") };
+        v = a;
+    }
+    assert_eq!(*v, digest_noun(native(l, r, FLAGS_ROOT)));
+}
