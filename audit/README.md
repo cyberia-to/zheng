@@ -6,10 +6,10 @@ tags: zheng, audit
 Source reviews, measurements and validation receipts. Protocol contracts are
 defined in [specs](../specs/README.md); the status of the repair, phase by
 phase, is in [roadmap](../roadmap/README.md). Every page is a dated record:
-its stand, commands and numbers are kept as written. Unless a page says
-otherwise, it was measured on hemera 0.3.1 — the version the crate still
-pins; the frozen material is hemera 0.4 (sweep zheng#69/#73), and several
-pages carry a note saying which of their hemera figures that moves.
+its stand, commands and numbers are kept as written. The crate pins hemera
+0.4 since the tier move of 2026-12-21 (zheng#82). A page dated before that
+was measured on hemera 0.3.1 unless it says otherwise, and several such pages
+carry a note naming which of their hemera figures the move changes.
 
 ## the promotion of 2026-10-27
 
@@ -35,6 +35,7 @@ phase 3 — the machine, accumulation, recursion and wrap:
 - [Wrap prover memory and verifier time, 2026-10](wrap-fastverify-2026-10.md) — PR #58: streamed codewords, key words once per key, chain `4i:16,8i,9f:24`, 63.9 KB final proof, verify 5.3–5.7 ms one thread, chain prove 83 s in 19.5 GB.
 - [Wrap fast verifier adversarial review, 2026-10](wrap-fastverify-review-2026-10.md) — PR #58 attacked: no accepting attack; message digests made length-binding (transcript change), field-native closing kept from circuits, loaded keys' columns checked against their graph; ledger recomputed independently; concurrent verifiers deterministic.
 - [Recursive envelope (profile 5), 2026-10](recursive-envelope-2026-10.md) — IVC proofs in `ZHENGPF1`: wire, rejection tests, profiles 1/4/5 on hash.tri and merkle-32.
+- [The wrap chain's frontier under hemera 0.4, 2026-10-26](wrap-frontier-hemera-0.4-2026-10-26.md) — 972 chains planned on the build service with λ ≥ 128 fixed: the shipped 0.3-era chain bounds at 74,525 B; 8 chains bound ≤ 64 KiB, all fold 5 with final grinding ≥ 32 bits (`10f:32:5` 64,129 B, now `wrap::SHIPPED`); the end-to-end prover time of `10f:32:5` is in its section "galapot, 2026-12-22".
 - [Wrapped envelope (profile 6) and key layouts, 2026-10](wrapped-envelope-2026-10.md) — final proofs in `ZHENGPF1`: 62,962 B on hash.tri; pinned inner roots and key bundles (cold key cost 3 min / 30.9 GB → ~2 s → ~0.3 s); profiles 1/5/6 measured.
 - [Proof stack adversarial review, 2026-10](proof-stack-review-2026-10.md) — PRs #60/#61 attacked: no accepting attack; the profile-5 verifier's IVC key root (committed on the prover backend) now pinned — fail closed under a faulty device (fixed); split-key limbs bound to the committed words; program digest refused at every level; GPU verdicts equal (0 verifier backend calls); inner-level interactive figures corrected (108.92 / 102.35); 64,213 B recomputed.
 

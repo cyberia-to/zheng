@@ -257,11 +257,12 @@ and a Horner sum over the reads (`wrap::wiring`).
 
 The chain shipped (`wrap::SHIPPED` = `4i:16,7i:22,10f:32:5`): the IVC proof
 (rate 1/16, `ivc::SHIPPED_RATE`, steps of `2^15` rows, 4-ary trees) →
-inner 1/16 grinding 16 bits (the IVC final verifier, 48,453 of 2^16 rows) → inner 1/128 grinding 22 (2^15 rows) → final
+inner 1/16 grinding 16 bits (the IVC final verifier, 55,284 of 2^16 rows) → inner 1/128 grinding 22 (33,797 of 2^16 rows) → final
 1/1024 grinding 32, folding factor 5 (23,921 rows, so 2^15 and `ℓ = 21`).
+The row counts are hemera 0.4's, from `wrap_chain 4i:16,7i:22,10f:32:5` (galapot, 2026-12-22, zheng#82).
 The final level's circuit size fixes the inner level's rate: a lower rate adds queries the
 final circuit verifies; the base-field key (a key leaf of 6 permutations
-instead of 11) makes 1/128 fit — 16,230 of 16,384 rows; the final rate and grinding fix the
+instead of 11) keeps the inner levels small; the final rate and grinding fix the
 proof's bytes (`examples/wrap_plan`, `examples/wrap_chain` plan a chain
 without proving). Size gate. The outermost proof's size is bounded by construction,
 not measured: every message shape is fixed by the final key and a

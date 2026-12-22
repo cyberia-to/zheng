@@ -11,13 +11,14 @@
 //! partial-round rows. What the circuit alone does not pin is the
 //! correspondence between the prover-supplied [`HashAux`] rate and the
 //! recorded trace rows: full-round transitions carry no in-circuit
-//! constraint and the capacity/y witness columns are injected from a replay
+//! constraint and the capacity and S-box witness columns (`IDX_Y2..IDX_Y`,
+//! four per round under hemera 0.4's x⁷) are injected from a replay
 //! of the claimed rate.
 //!
 //! These eq steps (VZ_LEN=3, degree 1) bind every row of a hash block to
 //! the unique Poseidon2 state sequence generated from that rate:
 //!
-//! - round row k (0..23): r4-r7 = state_k[0..4], r10-r13 = state_k[4..8],
+//! - round row k (0..59, `hemera::ROUNDS_TOTAL` rounds): r4-r7 = state_k[0..4], r10-r13 = state_k[4..8],
 //!   r14 = k
 //! - squeeze row: r4-r7 = output digest (final state[0..4]),
 //!   r10-r13 = final state[4..8], r14 = 60

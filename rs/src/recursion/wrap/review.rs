@@ -421,11 +421,12 @@ fn the_shipped_wrap_levels_reach_128_bits_and_their_interactive_rows_are_stated(
         }
         let params = WrapParams { whir, n, mode };
         let fresh = crate::accumulate::fresh_ood(&whir, n + super::CBITS).unwrap();
-        // the levels' own opening configurations: an inner key is 132
-        // physical columns (`splitkey`: 108 logical + 2·12 limbs) in three
-        // base words (`tests/proof_stack_review.rs` checks the derived keys)
+        // the levels' own opening configurations: an inner key is 134
+        // physical columns (`splitkey`: 110 logical, with hemera 0.4's x⁷
+        // S-box selectors, + 2·12 limbs) in three base words
+        // (`tests/proof_stack_review.rs` checks the derived keys)
         let key_words = if mode == Mode::Inner {
-            crate::recursion::splitkey::words(132)
+            crate::recursion::splitkey::words(134)
         } else {
             0
         };
