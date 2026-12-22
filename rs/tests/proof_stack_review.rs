@@ -177,8 +177,8 @@ fn split_key_limbs_are_bound_to_the_committed_words() {
         assert_eq!(k.key_root, Some(pinned(lvl)));
         assert_eq!(
             k.key_phys.len(),
-            132,
-            "level {lvl}: 108 logical + 2·12 limbs"
+            134,
+            "level {lvl}: 110 logical (the x⁷ S-box selectors of hemera 0.4) + 2·12 limbs"
         );
         assert_eq!(k.key_words(), 3);
         let (rho, gk) = replay(k, s.x, w);
