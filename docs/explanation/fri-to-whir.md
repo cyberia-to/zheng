@@ -77,7 +77,7 @@ WHIR      157 KiB       1.0 ms         128-bit
 
 proof size drops by half from FRI to STIR, and stabilizes at WHIR. verification time drops by nearly 4x from STIR to WHIR. in that setting WHIR's verifier is as fast as a KZG pairing check — with no trusted setup and post-quantum security.
 
-fast verification also makes a verifier cheap to prove. zheng proves WHIR's verifier field-natively inside its own recursion circuit: each IVC step checks the previous step's WHIR openings, and three wrap levels compress a run of any length to at most 64,213 B ([[zheng/docs/explanation/recursion|recursion]]).
+fast verification also makes a verifier cheap to prove. zheng proves WHIR's verifier field-natively inside its own recursion circuit: each IVC step checks the previous step's WHIR openings, and three wrap levels compress a run of any length to at most 64,129 B ([[zheng/docs/explanation/recursion|recursion]]).
 
 ## the dual nature
 

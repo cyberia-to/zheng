@@ -66,7 +66,7 @@ this combination yields:
 measured on an Apple M4 Max: one hemera hash proves in 0.07 s on Metal
 into a 16,756 B proof verified in under 10 ms (soft3
 `audit/proof-latency-2026-10.md`); a run of any length wraps into at
-most 64,213 B, verified in 2–6 ms (`audit/ivc-speed-2026-10.md`, `audit/consistency-2026-10-27.md`).
+most 64,129 B, verified in 2–6 ms (`audit/ivc-speed-2026-10.md`, `audit/consistency-2026-10-27.md`).
 the goal is any nox computation in ≤ 64 KB, verified in ≤ 1 ms,
 constant in the number of steps: the size is met, the verify time is
 not.
@@ -83,7 +83,7 @@ VM at hundreds of constraints per multiplication.
 this is how zheng gets constant size today: each IVC step runs the
 previous step's verifier as rows of its own relation, over hash-based
 accumulation of Reed–Solomon evaluation claims, and three wrap levels
-compress the result to at most 64,213 B
+compress the result to at most 64,129 B
 ([[zheng/docs/explanation/recursion|recursion]]). a verifier written as a
 nox program — the second verifier, in Trident, for composition across
 domains and versions — is roadmap, not built.

@@ -21,14 +21,12 @@ its digest is four field elements (32 bytes). the generic bounds for a
 
 these are generic bounds, and hemera's parameters are young, so the
 ledger lists the hash row as conjectured. two versions matter. the crate
-pins cyber-hemera 0.3 (0.3.1: 8 full and 16 partial rounds, the
-inverse S-box in the partial rounds); every gadget, constraint count and
-measurement in zheng today runs it. the frozen material is hemera 0.4
-(hemera#15: x⁷ in every round, 6 + 6 full and 48 partial rounds, frozen
-2026-10-16), under a public cryptanalysis campaign; zheng moves to it in
-PR #69/#73, which wait on one owner decision about the 64 KiB gate of
-profile 6 (PR #78 against #79). both keep the 32-byte digest; Merkle
-nodes inside proofs stay 32 bytes.
+pins cyber-hemera 0.4 (hemera#15: x⁷ in every round, 6 + 6 full and 48
+partial rounds, frozen 2026-10-16), under a public cryptanalysis
+campaign; every gadget and constraint count in zheng runs it, and the
+figures measured under the retired 0.3.1 (8 full and 16 partial rounds,
+the inverse S-box) are named by their audit. both keep the 32-byte
+digest; Merkle nodes inside proofs stay 32 bytes.
 
 zheng uses hemera for Merkle trees over Reed–Solomon codewords (the
 commitment), for Fiat–Shamir challenge derivation, for verifying-key

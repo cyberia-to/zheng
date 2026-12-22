@@ -6,7 +6,7 @@ alias: AIR constraints, constraint encoding, zheng constraints
 ---
 # constraints
 
-> legacy: this page specifies the universal-step CCS of the folded trace API (registers r0–r14, the constant wire `z[32]`), which compiles only with the cargo feature `legacy` and is unsound ([[decider]] §soundness, [[soundness]] § retired). the shipped relations are the execution relation compiler ([[execution]]: program + subject shape → CCS, the verifier pins `z[0] = 1`, io and cycles) and the nox machine AIR ([[machine]]). the hash rows below are hemera 0.3.1, the version this crate pins.
+> legacy: this page specifies the universal-step CCS of the folded trace API (registers r0–r14, the constant wire `z[32]`), which compiles only with the cargo feature `legacy` and is unsound ([[decider]] §soundness, [[soundness]] § retired). the shipped relations are the execution relation compiler ([[execution]]: program + subject shape → CCS, the verifier pins `z[0] = 1`, io and cycles) and the nox machine AIR ([[machine]]). the hash rows below are hemera 0.4, the version this crate pins.
 
 the AIR constraint format and encoding rules for [[zheng]]. each [[nox]] reduction pattern maps to a polynomial transition constraint over the [[Goldilocks field]]. [[SuperSpartan]] verifies these constraints via [[CCS]] and the [[sumcheck]] protocol.
 
@@ -33,7 +33,7 @@ s_p × (r0_t − p) = 0      for every p        (a non-zero s_p forces r0 = p)
 
 together: exactly one s_p is non-zero and it equals 1 — two non-zero selectors would need two values of r0, and the sum then fixes the survivor to 1. every other pattern's terms vanish identically, so multiplying C_p by s_p raises its degree by exactly one. Lagrange selectors interpolated over the 18 tag values would raise it by 17 — rejected for that reason. a row whose tag is outside 0..17 admits no selector and is unprovable.
 
-because one instance covers every row, the legacy fold (feature `legacy`, unsound) used one accumulator and one decider for the whole Layer-1 trace ([[decider]] §soundness). in the shipped design that role passes to the nox machine relation ([[machine]]), accumulated step by step and decided by one WHIR opening (profile 4: the decider is 44–93 KB, but the whole proof grows with the steps — 83 KB at 33 cycles, 384 KB at 16,383 cycles, `audit/accumulation-2026-10.md`); constant size comes from IVC and the wrap chain (profiles 5 and 6, [[recursion]]: ≤ 64,213 B over every transcript).
+because one instance covers every row, the legacy fold (feature `legacy`, unsound) used one accumulator and one decider for the whole Layer-1 trace ([[decider]] §soundness). in the shipped design that role passes to the nox machine relation ([[machine]]), accumulated step by step and decided by one WHIR opening (profile 4: the decider is 44–93 KB, but the whole proof grows with the steps — 83 KB at 33 cycles, 384 KB at 16,383 cycles, `audit/accumulation-2026-10.md`); constant size comes from IVC and the wrap chain (profiles 5 and 6, [[recursion]]: ≤ 64,129 B over every transcript).
 
 ### hash rows
 
@@ -73,7 +73,7 @@ the Poseidon2 partial-round constraints are gated by π, the r14 counter by κ, 
 | 12 | and | r10 r11 − r12 = 0 ; r10, r11 ∈ {0,1} | 3 |
 | 13 | not | r10 + r12 − 1 = 0 ; r11 = 0 | 2 |
 | 14 | shl | r12 − r11 = 0 | 2 |
-| 15 | hash | κ × (r14_{t+1} − r14_t − 1) = 0 ; π × Poseidon2 partial round (16 rows: y(state_0 + rc) = 1, matmul_internal) | 2, 3 |
+| 15 | hash | κ × (r14_{t+1} − r14_t − 1) = 0 ; π × Poseidon2 partial round (20 rows: four degree-2 rows for the x⁷ S-box of state_0 + rc, matmul_internal) | 2, 3 |
 | 16 | call | r6 = 0 (check formula result) | 2 |
 | 17 | look | none in-row; openings, leaves, root and Statement.bbg_root bound by the binding group | — |
 
@@ -128,37 +128,38 @@ all constraints map to one [[CCS]] instance, the universal step. the key advanta
 
 where z is the witness vector of one step, M_j are sparse matrices that select linear forms over z, S_i are index sets specifying which M_j outputs multiply together, and c_i are [[Goldilocks field]] coefficients.
 
-### universal witness layout (Z_LEN = 96, padded to 128)
+### universal witness layout (hemera 0.4, 60 rounds; Z_LEN = 135, padded to 256)
 
 ```
-z[0..16]   r0_t .. r15_t                 z[16..32]  r0_{t+1} .. r15_{t+1}     z[32]  1
-z[33..51]  s_0 .. s_17                   pattern selectors
-z[51..76]  u_0 .. u_24                   round selectors
-z[76] π    z[77] κ    z[78] rc           derived hash flags and round constant
-z[79..87]  state_k[8..16]                capacity at row t   (prover-supplied)
-z[87..95]  state_{k+1}[8..16]            capacity at row t+1 (prover-supplied)
-z[95] y    inv(state_k[0] + rc)          partial-round S-box witness
+z[0..16]     r0_t .. r15_t               z[16..32]  r0_{t+1} .. r15_{t+1}   z[32]  1
+z[33..51]    s_0 .. s_17                 pattern selectors
+z[51..112]   u_0 .. u_60                 round selectors
+z[112] π   z[113] κ   z[114] rc          derived hash flags and round constant
+z[115..123]  state_k[8..16]              capacity at row t   (prover-supplied)
+z[123..131]  state_{k+1}[8..16]          capacity at row t+1 (prover-supplied)
+z[131..135]  x², x³, x⁴, x⁷ of x = state_k[0] + rc   partial-round S-box witnesses
 ```
 
-### universal instance shape (m = 64 rows, 15 matrices, 6 terms, degree ≤ 4)
+### universal instance shape (m = 128 rows, 15 matrices, 6 terms, degree ≤ 4)
 
 the instance is built from 15 slot matrices and 6 product terms of fixed shape, all with coefficient 1: {A0,B0}, {C0,D0,E0}, {A1,B1}, {C1,D1,E1}, {F,G,H,I}, {P}. a row places one linear form per slot it uses; signs live in the linear forms. rows:
 
 ```
  0..18   s_p × (r0 − p)                   {A0,B0}
  18      Σ s_p − 1                        {P}
-19..44   u_k × (r14 − k)                  {A0,B0}
- 44      Σ u_k − s_15                     {P}
- 45      π − Σ_{3..18} u_j                {P}
- 46      κ − s_15 + u_24                  {P}
- 47      rc − Σ RC_j u_j                  {P}
-48..64   pattern rows: π × Poseidon2 partial round in slot family 0
-         (row 48: S-box, rows 49..63: matmul_internal), every other
-         pattern's gadgets in slot family 1 and {F,G,H,I}, sharing rows —
-         at most one gate is live on a satisfying witness
+19..80   u_k × (r14 − k)                  {A0,B0}
+ 80      Σ u_k − s_15                     {P}
+ 81      π − Σ_{5..53} u_j                {P}
+ 82      κ − s_15 + u_60                  {P}
+ 83      rc − Σ RC_j u_j                  {P}
+84..104  pattern rows: π × Poseidon2 partial round in slot family 0
+         (rows 84..88: the x⁷ S-box, rows 88..104: matmul_internal), every
+         other pattern's gadgets in slot family 1 and {F,G,H,I}, sharing
+         rows — at most one gate is live on a satisfying witness
+104..128 empty (the row count is a power of two for the Spartan IOP)
 ```
 
-the 15 matrices are what the decider opens (15 matrix evaluations); the 64 rows are what the accumulator's error vector spans. both are constants of the system, independent of the program.
+the 15 matrices are what the decider opens (15 matrix evaluations); the 128 rows are what the accumulator's error vector spans. both are constants of the system, independent of the program.
 
 ### the binding instance
 
@@ -599,7 +600,7 @@ CCS decomposition for MDS (q = w+1 terms, degree 1):
 
 round constants are added by adjusting the c coefficient of the constant-1 wire (z index 32).
 
-total per Poseidon2 round: 4 × w degree-2 constraints (S-box decomposition) + w degree-1 constraints (MDS). for w = 8: 32 + 8 = 40 constraints per round. one hemera permutation costs ~736 constraints at hemera 0.3.1 (4 + 4 full and 16 partial rounds, inverse S-box) and ~1,440 at the frozen hemera 0.4 (6 + 6 + 48 rounds of x⁷; hemera `release/0.4` `audit/profile-0.4-2026-10.md`, zheng's sweep zheng#69 / #73).
+total per Poseidon2 round: 4 × w degree-2 constraints (S-box decomposition) + w degree-1 constraints (MDS). for w = 8: 32 + 8 = 40 constraints per round. one hemera permutation costs ~1,440 constraints at hemera 0.4 (6 + 6 full and 48 partial rounds of x⁷; hemera `audit/profile-0.4-2026-10.md`), the version this crate pins; it cost ~736 at the retired hemera 0.3.1.
 
 ## constraint budget by proof type
 
@@ -607,7 +608,7 @@ estimates of the legacy design, not measurements; measured sizes of the shipped 
 
 | proof type | dominant patterns | total constraints |
 |---|---|---|
-| identity (preimage) | 15 (one hash) | ~736 (hemera 0.3.1; ~1,440 at 0.4) |
+| identity (preimage) | 15 (one hash) | ~1,440 (hemera 0.4) |
 | anonymous [[cyberlink]] | 15, 4, 9 | ~13,000 |
 | delivery (per hop) | 15, 7, 4 | ~60,000 |
 | private transfer (BBG) | 15, 7, 9 | ~50,000 |

@@ -33,9 +33,9 @@ one hemera hash of a digest costs about 2,700 constrained wires, because nox has
 - memory is write-once: atoms, pairs, continuation frames, digests and state reads are tuples checked by a logUp argument over Fp3, so every read equals a written value.
 - each evaluation row carries one of sixteen opcode flags and adds nox's cost for that opcode, so the statement's cycle count is enforced row by row.
 - the statement enters through public columns the verifier evaluates itself: the init region, the phases of the permutation blocks, hemera's round constants, the output digest and `cycles`.
-- the PERM blocks are hemera 0.3.1's permutation (4 + 4 full rounds, 16 partial rounds), the version the crate pins; the frozen hemera 0.4 re-cuts the block in the draft sweep zheng#69/#73.
+- the PERM blocks are hemera 0.4's permutation (6 + 6 full rounds of x⁷, 48 partial rounds — four a row), the version the crate pins.
 
-the trace is cut into segments of `2^14` rows. each segment is committed as Reed–Solomon codewords under hemera Merkle trees and proved by a sumcheck zerocheck over its rows plus a successor (shift) argument linking consecutive rows; what is left are evaluation claims on the committed words. those claims are accumulated (profile 4), checked inside the next step (IVC, profile 5), and wrapped to at most 64,213 B (profile 6) — see [[zheng/docs/explanation/recursion|recursion]].
+the trace is cut into segments of `2^14` rows. each segment is committed as Reed–Solomon codewords under hemera Merkle trees and proved by a sumcheck zerocheck over its rows plus a successor (shift) argument linking consecutive rows; what is left are evaluation claims on the committed words. those claims are accumulated (profile 4), checked inside the next step (IVC, profile 5), and wrapped to at most 64,129 B (profile 6) — see [[zheng/docs/explanation/recursion|recursion]].
 
 ## multilinear encoding
 

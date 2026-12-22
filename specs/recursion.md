@@ -74,12 +74,12 @@ Four row kinds over the 49 + 54 circuit columns:
 - ARITH: four gates a row, `out = qm·x·(y + qs·z) + qa·x + qb·y +
   qc·z + qk` over Fp3, each a compute, an assertion (`out` unused, the
   value must be zero when `live`) or a free witness;
-- PERM: a hemera permutation in four rows (input and states after
-  rounds 0, 1; after rounds 2, 3 and the 16 partial-round inverses; after
-  rounds 20–22; the output) — 160 constraints of degree ≤ 8 — the hemera
-  0.3.1 layout this crate pins; the frozen hemera 0.4 (60 x⁷ rounds, no
-  inverse witness) needs a re-cut PERM block, done on the draft sweep
-  zheng#69 / #73 and not on this branch; the input
+- PERM: a hemera 0.4 permutation in six rows, three 16-lane states a row
+  (`circuit::layout::PERM_ROWS`): row 0 the input and the states after full
+  rounds 0, 1; row 1 after rounds 2, 3, 4; row 2 after round 5 and the
+  S-box outputs of partial rounds 0–31; row 3 the S-box outputs of partial
+  rounds 32–47 and the states after full rounds 6, 7; row 4 after rounds
+  8, 9, 10; row 5 the output; the input
   of a block is fixed by flags on the row before it: rate lanes kept,
   zeroed or bound to memory; capacity chained, fresh with a tag, or a
   Merkle node whose current digest comes from the previous output and

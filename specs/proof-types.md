@@ -6,7 +6,7 @@ alias: proof types, proof taxonomy, proof system, cyber proofs
 ---
 # proofs
 
-every action in [[cyber]] produces a [[zheng]] proof. one proof system. one hash. one field. the table below catalogs every proof type the protocol generates. the constraint counts are design estimates, not measurements, and count a hemera permutation at ~1,440 constraints (the frozen hemera 0.4); this crate's gadgets are hemera 0.3.1 (~736 a permutation) until the sweep zheng#69 / #73 lands. measured profiles: [the profile table](README.md).
+every action in [[cyber]] produces a [[zheng]] proof. one proof system. one hash. one field. the table below catalogs every proof type the protocol generates. the constraint counts are design estimates, not measurements, and count a hemera permutation at ~1,440 constraints (hemera 0.4, the version this crate pins). measured profiles: [the profile table](README.md).
 
 ```
 PROOF TAXONOMY
@@ -67,7 +67,7 @@ Property          │ SNARK         │ zheng (multilinear)
 ──────────────────┼───────────────┼─────────────────────
 Trusted setup     │ Required      │ NOT REQUIRED
 Quantum resistant │ No            │ Yes
-Proof size        │ ~200 bytes    │ 16.8–64 KB measured (profile 1 hash.tri to Merkle depth 32; profile 6 ≤ 64,213 B)
+Proof size        │ ~200 bytes    │ 16.8–64 KB measured (profile 1 hash.tri to Merkle depth 32; profile 6 ≤ 64,129 B)
 Security basis    │ Discrete log  │ Hash only
 Field compatible  │ Specific      │ Any (Goldilocks)
 Prover (constr.)  │ O(N log N)    │ O(N) linear
@@ -136,7 +136,7 @@ the cost is the same whatever was proven.
 Level 0: Prove computation C → proof π₀
 Level 1: Prove verify(π₀) → proof π₁ (built as IVC over the nox machine,
          profile 5, constant in steps; the wrap chain, profile 6, makes it
-         ≤ 64,213 B over every transcript — recursion.md)
+         ≤ 64,129 B over every transcript — recursion.md)
 Level 2: Prove verify(π₁) → proof π₂ (same size; composition — not built)
 
 AGGREGATION:
@@ -339,7 +339,7 @@ see [[proof of location]] for the full specification.
 │                     range, ownership                     │
 ├─────────────────────────────────────────────────────────┤
 │  recursive          IVC + wrap chain (profiles 5, 6);    │
-│                     ≤ 64,213 B for any number of steps   │
+│                     ≤ 64,129 B for any number of steps   │
 ├─────────────────────────────────────────────────────────┤
 │  IOP               SuperSpartan (CCS/AIR via sumcheck)  │
 │                     linear-time prover, log-time verifier│

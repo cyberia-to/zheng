@@ -97,7 +97,8 @@ fn the_formula_is_the_wide_node_and_its_cost_is_constant() {
 fn the_formula_fits_a_program() {
     let tokens = crate::execution::ExecutionStatement::encode_program(formula()).unwrap();
     println!("wide node formula {} nodes", tokens.len());
-    assert!(tokens.len() <= 2_900, "{} nodes", tokens.len());
+    // 2,737 nodes: the figure the soundness ledger's wide-node row quotes
+    assert!(tokens.len() <= 2_750, "{} nodes", tokens.len());
     assert!(
         tokens.len()
             > crate::execution::ExecutionStatement::encode_program(node::formula())

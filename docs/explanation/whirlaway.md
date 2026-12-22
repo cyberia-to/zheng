@@ -69,7 +69,7 @@ Apple M4 Max, shared machine. shipped device parameters (soft3 `audit/proof-late
 
 the name reflects the composition: WHIR provides the polynomial commitment, SuperSpartan the IOP, the sumcheck protocol drives both. zheng's instantiation is [[Goldilocks field]] arithmetic from [[nebu]], Poseidon2 hashing from [[hemera]], the nox relation compiler, Fp3 challenges, and a public prefix the verifier places itself.
 
-what Whirlaway does not give is constant size for unbounded computations. zheng gets that from separate layers on the nox machine: hash-based accumulation of Reed–Solomon evaluation claims (profile 4), IVC with the previous step's verifier inside each step (profile 5), and three wrap levels down to at most 64,213 B (profile 6) — see [[zheng/docs/explanation/recursion|recursion]].
+what Whirlaway does not give is constant size for unbounded computations. zheng gets that from separate layers on the nox machine: hash-based accumulation of Reed–Solomon evaluation claims (profile 4), IVC with the previous step's verifier inside each step (profile 5), and three wrap levels down to at most 64,129 B (profile 6) — see [[zheng/docs/explanation/recursion|recursion]].
 
 ## the PCS lineage
 

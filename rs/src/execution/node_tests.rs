@@ -139,8 +139,8 @@ fn the_formula_is_the_node_and_its_cost_is_constant() {
 fn the_formula_fits_a_program() {
     let tokens = crate::execution::ExecutionStatement::encode_program(formula()).unwrap();
     println!("node formula {} nodes", tokens.len());
-    // room for a depth-32 path and its program under 4,096
-    assert!(tokens.len() <= 2_500, "{} nodes", tokens.len());
+    // 2,451 nodes: room for a depth-32 path and its program under 4,096
+    assert!(tokens.len() <= 2_460, "{} nodes", tokens.len());
 }
 
 #[test]

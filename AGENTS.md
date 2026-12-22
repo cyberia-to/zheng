@@ -558,7 +558,7 @@ in the `ZHENGPF1` envelope:
 | 3 | state-public v3 — profile 0 plus reads authenticated under the state root | `execution::state` |
 | 4 | machine — nox machine, accumulated per segment, one WHIR decider; grows with segments | `machine`, `accumulate` |
 | 5 | recursive — IVC, constant in steps | `recursion::ivc` |
-| 6 | wrapped — profile 5's final verifier proved by wrap levels, ≤ 64,213 B | `recursion::wrap` |
+| 6 | wrapped — profile 5's final verifier proved by wrap levels, ≤ 64,129 B | `recursion::wrap` |
 
 bits per component: `specs/soundness.md` (conjectured rows remain, so the
 repair's release gate is not passed). measured numbers live in `audit/`
@@ -587,8 +587,9 @@ transcript) and the IVC ships at rate 1/16. figures measured under hemera
 ## the stand — building
 
 zheng builds against sibling path dependencies (`../../<repo>` from `rs/`
-and `cli/`), every one on the hemera 0.4 tier (the default branches of
-hemera, nox and lens since 2026-12-21). the exact revisions and commands are in README.md § build; a task
+and `cli/`), every one on the hemera 0.4 tier — the heads of the landing
+set (hemera#28, nox#47, lens#43), which land with this change. the exact
+revisions and commands are in README.md § build; a task
 checkout lives at `~/cyber/zheng/.worktrees/<task>/zheng` beside its own
 siblings (the root `Cargo.toml` excludes `.worktrees`). gates before a
 push: `cargo test --locked --workspace`, `cargo clippy --locked

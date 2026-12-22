@@ -118,11 +118,10 @@ pub fn build_hash_binding_steps_from_trace(
             Goldilocks::new((BLOCK_ROWS - 1) as u64),
             reg(sq, 14),
         ));
-        // No budget binding: specs/trace.md claims r9 = r8 - 25 on the
-        // squeeze row, but nox records r8 before evaluating the hash body
-        // sub-formula, whose cost varies (observed r8=100, r9=74 for
-        // [15 [1 s]] — 25 hash + 1 quote). Spec-code drift, tracked in the
-        // plan; a binding here would reject every honest trace.
+        // No budget binding: nox records r8 before evaluating the hash
+        // body sub-formula, whose cost varies with that formula, so the
+        // squeeze row's r9 is not r8 minus the block's cost; a binding
+        // here would reject every honest trace.
 
         // Strictness gate: every binding for this block must hold now.
         if steps[block_steps_start..]
