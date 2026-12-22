@@ -77,7 +77,7 @@ fn a_chain_outside_the_admitted_one_is_refused_before_any_key() {
             );
         }
     }
-    for format in [0u8, 1, 2, 3, 4, 5, 7, 0xff] {
+    for format in [0u8, 1, 2, 3, 4, 5, 6, 0xff] {
         let mut bad = good.clone();
         bad[HEADER_BYTES] = format;
         assert_eq!(
