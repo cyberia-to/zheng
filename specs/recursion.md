@@ -271,10 +271,11 @@ siblings with `n_l = min(q, nodes at level l)` (`whir::wire::max_siblings`,
 exact). The gate: `wrap::max_proof_bytes(final key)` ≤ 64 KiB
 (`wrap::MAX_FINAL_BYTES` = 65,536), hard, by key — the shipped chain
 64,129 B, 128.07 bits at the weakest row (`wrap::tests::the_shipped_final_proof_is_at_most_64_kib_over_every_transcript`;
-`audit/wrap-frontier-hemera-0.4-2026-10-26.md`). The price is the prover: the
-final level did not finish within 355 min on 4 threads (≥ 19,417 s, job
-121611993667 of zheng run 40334403053), roughly 10–25× the 2,022 s final
-level of `9f:26:5` or more;
+`audit/wrap-frontier-hemera-0.4-2026-10-26.md`). The price is the prover: on
+galapot (M4 Max, 16 threads, 2026-12-22) the final level proves `add.tri` in
+7,003 s and 20.2 GB, and the final envelope is 62,945 B (the audit's section
+"galapot, 2026-12-22"). On 4 threads it did not finish within 355 min (job
+121611993667 of zheng run 40334403053);
 `FinalProof::from_bytes` refuses longer input and profile 6 refuses a
 final key over the gate. A profile-6 envelope adds its header (11 B), format byte and
 chain (37 B), the statement (program digest 32 B, inputs, output tokens,

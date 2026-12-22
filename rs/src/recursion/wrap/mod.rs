@@ -83,10 +83,11 @@ use crate::air::{Air, Public, Shape, Vals};
 /// ≤ 64,129 B over every transcript ([`max_proof_bytes`] ≤
 /// [`MAX_FINAL_BYTES`]), 128.07 bits at the weakest row, so a profile-6
 /// envelope of a statement up to 1,356 B (65,536 − 64,129 − 51) fits
-/// 64 KiB. The price is the prover: the final level did not finish within
-/// 355 min on 4 threads (≥ 19,417 s, zheng run 40334403053), roughly 10–25×
-/// the 2,022 s final level of `9f:26:5` or more —
-/// `audit/wrap-frontier-hemera-0.4-2026-10-26.md`.
+/// 64 KiB. The price is the prover: on galapot (M4 Max, 16 threads,
+/// 2026-12-22) the final level proves `add.tri` in 7,003 s and 20.2 GB, to a
+/// 62,945 B final envelope (on 4 threads it did not finish within 355 min,
+/// zheng run 40334403053) — `audit/wrap-frontier-hemera-0.4-2026-10-26.md`
+/// § galapot, 2026-12-22.
 pub const SHIPPED: &str = "4i:16,7i:22,10f:32:5";
 
 /// The outermost proof's size bound: 64 KiB, by construction.

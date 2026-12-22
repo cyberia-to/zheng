@@ -236,10 +236,35 @@ At rate 1/2^8, even 40 bits do not fit (66,421 B). The full grid of round 2:
 ## reading
 
 - **A chain under 64 KiB exists, with λ ≥ 128, the queries derived and the shipped levels kept.** Every such chain moves the final level to fold 5 and raises its grinding from 26 bits to ≥ 32 (rate 1/1024) or ≥ 36 (rate 1/512). It is the owner's option (i) on zheng#73.
-- **Its price is prover work, and it is not measured yet.** Grinding 2^32 is 64 times the shipped 2^26 per grinding round, and 2^36 is 1,024 times. Rate 1/1024 doubles the final codeword, whose 1/512 version already takes 3,089 s and 13.1 GiB on 4 threads. Round 3 measures that.
+- **Its price is prover work**, measured on 2026-12-22 in the galapot section below: the final level proves in 7,003 s on 16 threads. What this bullet said on 2026-10-26 follows. Grinding 2^32 is 64 times the shipped 2^26 per grinding round, and 2^36 is 1,024 times. Rate 1/1024 doubles the final codeword, whose 1/512 version already takes 3,089 s and 13.1 GiB on 4 threads. Round 3 measures that.
 - **Option (ii)** raises the gate to the shipped chain's bound, 74,525 B (measured 72,957 B). It keeps today's prover time: 3,089 s for the final level, 1:19 for the whole chain on 4 threads.
 - **Not swept:** a second final level, and circuit changes that would bring the final level to 2^14 (the 6 permutation rows of hemera 0.4). Neither is needed for (i) or (ii).
 - Nothing here lowers λ, changes the query derivation or touches `MAX_FINAL_BYTES`. A spec PR and a code PR follow the owner's choice, each restating the chain, the 32768 ceiling (L3b(3)) and the IVC rate (L3b(2)).
+
+## galapot, 2026-12-22 — the shipped chain proves end to end
+
+One profile-6 proof under `wrap::SHIPPED` = `4i:16,7i:22,10f:32:5`, the chain zheng#82 ships.
+
+Stand:
+- galapot, MacBook Pro M4 Max, 48 GiB, CPU backend on 16 threads.
+- The tier wrapper `~/cyber/soft3/.worktrees/tier-0.4/`. zheng was at 5b7f8ba, hemera at a4bd45d and nox at a3ef651.
+- lens was mid-way through the review round of lens#43, between 0275ee9 and 0ce0857. That round's schedule change (7b914ea, fixed point in place of f64) derives the same shapes as before, tested over 1.6 million parameter sets, so the chain's keys are the same either way.
+
+Command: `/usr/bin/time -l target/release/examples/wrap_bench add.tri`, built `--release`, started 21:15 UTC.
+
+For part of the run, a `cargo test --workspace` of zheng shared the machine, so the times are an upper bound.
+
+| step | circuit | proof | prove | verify (median) |
+|---|---|---|---|---|
+| IVC (`add.tri`, 33 cycles, 1 step) | — | 437,085 B | 7.2 s | 4.53 ms |
+| wrap 0, `4i:16` (128.09 bits) | 55,284 rows → 2^16 | 259,760 B | 9.5 s | 2.31 ms |
+| wrap 1, `7i:22` (128.26 bits) | 33,798 rows → 2^16 | 192,884 B | 89.6 s (key 28.8 s) | 4.53 ms |
+| wrap 2, `10f:32:5` (128.07 bits) | 23,922 rows → 2^15 | 61,624 B | 7,003 s | 2.46 ms |
+| the final envelope | — | **62,945 B** (header 49, nox-public claim 1,272, air 5,264, opening 56,360) | — | 2.55 ms |
+
+- Whole run: 7,144 s wall, 81,987 s user. Peak memory footprint 20.2 GB (maximum resident 14.4 GB).
+- The final proof is 62,945 B, under its bound of 64,129 B and under the 64 KiB gate.
+- Option (i)'s price is the final level: 7,003 s on 16 threads against 3,089 s for `9f:26` on 4 threads in round 1. Its grinding (2^32) dominates.
 
 ## remains
 

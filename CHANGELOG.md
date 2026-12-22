@@ -72,8 +72,9 @@ the receipt is `audit/consistency-2026-10-27.md`. crates.io stops at
 
 - **The final wrap level is slow to prove.** `10f:32:5` keeps the 64 KiB
   gate at the price of the prover: rate 1/1024 and 2^32 grinding make the
-  final level the longest step of profile 6 (measured in the audit page
-  above).
+  final level the longest step of profile 6: 7,003 s and 20.2 GB on 16
+  threads of an M4 Max, to a 62,945 B final proof (`audit/
+  wrap-frontier-hemera-0.4-2026-10-26.md` § galapot, 2026-12-22).
 - **Verify ≤ 1 ms is met by no profile** (profile 1 under 10 ms at
   hash.tri; profile 6 5.3–5.7 ms on one thread).
 - **Conjectured ledger rows remain:** the relation compiler, the hash, the
