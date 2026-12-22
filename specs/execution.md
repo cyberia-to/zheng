@@ -90,6 +90,24 @@ program chooses its tree. The formula is 2,451 program nodes and nests
 35 deep; nox's reduction of it stays inside nox's depth limit when
 entered at any depth the compiler admits (tested at 640).
 
+The wide node jet. `execution::node::wide::formula()` is a pure Layer-1 nox
+formula on the subject `[[L R] flags]` with `L`, `R` 8-limb (64-byte) digest
+nouns `[[[a b] [c d]] [[e f] [g h]]]`. Its reduction is hemera's sponge over
+two rate blocks: `s = permute(L ‖ 0 ‖ flags ‖ 0⁶)`, then
+`out = permute((s[0..8] + R) ‖ s[8..16])`, and the digest is `out[0..8]` as a
+digest noun (`node::wide::native`). Both flag values, `FLAGS_NODE` and
+`FLAGS_ROOT`, are the narrow node's values with the `WIDE` bit (`1 << 3`)
+set, so a wide node's permutation input never equals a narrow node's, a
+leaf's or the hash opcode's. Its cost is `node::wide::COST` = 38,232 cycles
+for every input. When the compiler evaluates a formula equal to it, token for
+token, it emits two permutation gadgets and one lane-wise addition and
+charges `node::wide::COST`. On any other subject shape it fails closed, as
+nox's reduction does. nox's own jet for it (`node::wide::jet`) computes
+`native` and declines any other shape. The formula is 2,737 program nodes and
+nests 35 deep, and it reduces natively when entered under 640 levels. Nothing
+in zheng uses it; it is offered for soft3's 64-byte pool tree, whose adoption
+is soft3's format decision before genesis (soft3 `specs/chain.md` § 11.4).
+
 The native private backend supports atom call witnesses (16), with checked continuation.
 State backends authenticate lookups (17), including private query selection over
 complete public tables. Direct public stateless proving accepts no secret stream
