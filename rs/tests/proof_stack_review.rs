@@ -543,8 +543,8 @@ fn the_inner_levels_ledgers_are_their_keys() {
     for (lvl, k) in [(0, k0), (1, k1)] {
         assert_eq!(
             (k.key_phys.len(), k.key_words()),
-            (132, 3),
-            "level {lvl}: 108 logical + 2·12 limbs, three base words"
+            (134, 3),
+            "level {lvl}: 110 logical (the x⁷ S-box selectors of hemera 0.4) + 2·12 limbs, three base words"
         );
         assert_eq!(k.cfg.groups, vec![1, 1, k.key_words()]);
         assert_eq!(k.cfg.inputs, 2 + k.key_words());
@@ -591,7 +591,7 @@ fn the_inner_levels_ledgers_are_their_keys() {
         );
         assert!(bits >= 128.0, "level {lvl}: {name} {bits}");
         // the stated figures (`specs/soundness.md`; review D1)
-        let want = [(128.09, 110.23), (128.24, 104.24)][lvl];
+        let want = [(128.09, 110.23), (128.26, 106.26)][lvl];
         assert!(
             (bits - want.0).abs() < 0.01 && (inter - want.1).abs() < 0.01,
             "level {lvl}: {bits} / {inter}"

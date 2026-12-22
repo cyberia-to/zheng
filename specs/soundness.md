@@ -124,7 +124,7 @@ Every number below is printed and checked ≥ 128 by
 (the shipped chain `wrap::SHIPPED` = `4i:16,7i:22,10f:32:5`, measured in
 `audit/wrap-fastverify-2026-10.md` and `audit/ivc-speed-2026-10.md`:
 inner 1/16 with 16 grinding bits (2^16 rows), inner 1/128 with 22 (2^15),
-final 1/1024 with 32, folding factor 5 (2^15) — weakest rows 128.09 / 128.24 / 128.07) and by
+final 1/1024 with 32, folding factor 5 (2^15) — weakest rows 128.09 / 128.26 / 128.07) and by
 `examples/wrap_bench` for the derived keys. Every field-native schedule
 keeps lens's queries per round and re-chooses per round the Johnson
 regime, OOD count and fold/query grinding for the least grinding work
@@ -133,7 +133,7 @@ regime, OOD count and fold/query grinding for the least grinding work
 query 31/32/32 (under `9f:26`: 22/22/22 and 24/24/27), level 1's combination 21
 (was 26). The ≥ 128 figures price grinding as hemera work:
 interactively (every grinding removed — fold, query and combination
-challenges) the weakest rounds carry 110.23 / 104.24 / 96.07 bits
+challenges) the weakest rounds carry 110.23 / 106.26 / 96.07 bits
 (the final level's `shift_2` after round 1's 32-bit query grinding; under `9f:26` it was 101.89, `fin` after 27 bits — the
 queries 24/18/14 kept the proof ≤ 64,213 B over every transcript under hemera 0.3 and `9f:26`; `10f:32:5` bounds at 64,129 B now), so
 the non-interactive bound `Q·2^-128` assumes a prover's `Q` counts every
