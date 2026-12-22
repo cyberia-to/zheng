@@ -123,7 +123,7 @@ Every number below is printed and checked ≥ 128 by
 `recursion::wrap::review::the_shipped_wrap_levels_reach_128_bits_and_their_interactive_rows_are_stated`
 (the shipped chain `wrap::SHIPPED` = `4i:16,7i:22,10f:32:5`, measured in
 `audit/wrap-fastverify-2026-10.md` and `audit/ivc-speed-2026-10.md`:
-inner 1/16 with 16 grinding bits (2^16 rows), inner 1/128 with 22 (2^15),
+inner 1/16 with 16 grinding bits (2^16 rows), inner 1/128 with 22 (2^16),
 final 1/1024 with 32, folding factor 5 (2^15) — weakest rows 128.09 / 128.26 / 128.07: levels 0
 and 1 of the derived keys asserted by `tests/proof_stack_review.rs`
 (`(128.09, 110.23), (128.26, 106.26)`), the final level by `wrap::review`

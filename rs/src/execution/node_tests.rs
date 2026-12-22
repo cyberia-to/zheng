@@ -152,9 +152,9 @@ fn the_formula_nests_shallowly_enough_for_a_program() {
         }
     }
     let d = depth(formula());
-    // the statement admits 128; a program holds the formula a few levels down
-    assert!(d <= 48, "{d}");
-    println!("node formula depth {d}");
+    // the statement admits 128; a program holds the formula a few levels down.
+    // 35 is the depth specs/execution.md and the soundness ledger quote.
+    assert_eq!(d, 35);
 }
 
 #[test]
