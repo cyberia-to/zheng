@@ -59,7 +59,7 @@ Apple M4 Max, shared machine; every figure names its audit (zheng `audit/`, unle
 | Merkle membership, depth 32 | succinct, device parameters | 64,071 B | 310 ms | same |
 | synthetic relation, 2^20 rows | succinct, bake-off parameters (24 grinding bits) | 71,081 B | 270 ms | `audit/succinct-profile-2026-10.md` |
 | hash of a secret preimage | zk (veil) | 63.9 KB | 10.0 ms (4.1 ms with a cached verifying key) | `audit/zk-profile-2026-10.md` |
-| `add.tri`, a run of any length | wrapped (profile 6) | 63,029 B, at most 64,129 B over every transcript | 1.9–2.2 ms | `audit/ivc-speed-2026-10.md` |
+| `add.tri`, a run of any length | wrapped (profile 6) | 62,945 B, at most 64,129 B over every transcript | 2.55 ms | `audit/wrap-frontier-hemera-0.4-2026-10-26.md` |
 
 every succinct, zk and wrapped proof carries ≥ 128 proven bits. for scale, production STARK chains publish proofs of roughly 150 KB to 1 MB (soft3 `projects/proof-system-repair.md` §1); the hash-only WHIR literature reports 56–87 KiB at `2^20` at rate 1/16.
 

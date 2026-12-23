@@ -14,7 +14,7 @@
 | hash of a secret preimage | 2, zk "veil" | 63.9 KB | 10.0 ms (4.1 ms with a cached verifying key) | `audit/zk-profile-2026-10.md` |
 | 33 cycles … 16,383 cycles | 4, machine (accumulation) | 83 KB … 384 KB, ~96 KB per `2^14`-row segment | 5.4–40 ms | `audit/accumulation-2026-10.md` |
 | `hash.tri` | 5, recursive (IVC), rate 1/16, 4-ary trees | 407,947 B, constant in the run | 9.5 ms | `audit/consistency-2026-10-27.md` (binary trees were 284,950 B, `audit/recursive-envelope-2026-10.md`) |
-| `add.tri` | 6, wrapped | 63,029 B; at most 64,129 B over every transcript | 1.9–2.2 ms (statement prepared) | `audit/ivc-speed-2026-10.md` |
+| `add.tri` | 6, wrapped | 62,945 B; at most 64,129 B over every transcript | 2.55 ms | `audit/wrap-frontier-hemera-0.4-2026-10-26.md` |
 | `hash.tri` | 6, wrapped | 62,687 B envelope | 5.4 ms (decode + verify, loaded machine) | `audit/consistency-2026-10-27.md` |
 
 every succinct, zk and recursive proof carries ≥ 128 proven bits with grinding counted; the derivations are in [[zheng/specs/soundness|the soundness ledger]].
