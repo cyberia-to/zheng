@@ -61,6 +61,9 @@ fn main() {
         if let Some(p) = parts.next() {
             w.pow_bits = p.parse().expect("pow");
         }
+        if let Some(k) = parts.next() {
+            w.folding_factor = k.parse().expect("fold");
+        }
         let params = WrapParams {
             whir: w,
             n: 0,

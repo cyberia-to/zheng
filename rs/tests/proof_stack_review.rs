@@ -177,8 +177,8 @@ fn split_key_limbs_are_bound_to_the_committed_words() {
         assert_eq!(k.key_root, Some(pinned(lvl)));
         assert_eq!(
             k.key_phys.len(),
-            132,
-            "level {lvl}: 108 logical + 2·12 limbs"
+            134,
+            "level {lvl}: 110 logical (the x⁷ S-box selectors of hemera 0.4) + 2·12 limbs"
         );
         assert_eq!(k.key_words(), 3);
         let (rho, gk) = replay(k, s.x, w);
@@ -470,7 +470,7 @@ fn a_well_formed_bundle_of_other_keys_is_refused() {
     assert_eq!(keys::install(&p5), Ok(Profile::Recursive));
 }
 
-/// The size gate: the admitted final key's bound is 64,213 B ≤ 64 KiB;
+/// The size gate: the admitted final key's bound is 64,129 B ≤ 64 KiB;
 /// a proof one byte over the key's bound, or a length prefix over the
 /// envelope's cap, is refused before parsing; random bytes of exactly the
 /// bound never parse into a proof (no panic either).
@@ -478,7 +478,7 @@ fn a_well_formed_bundle_of_other_keys_is_refused() {
 fn the_size_gate_refuses_before_parsing() {
     let k = wrapped::final_key().unwrap();
     let max = wrap::max_proof_bytes(&k);
-    assert_eq!(max, 64_213);
+    assert_eq!(max, 64_129);
     assert!(max <= wrapped::MAX_PROOF_BYTES && wrapped::MAX_PROOF_BYTES == 65_536);
     let mut x = 0x2545_f491_4f6c_dd1du64;
     let mut rnd = |n: usize| -> Vec<u8> {
@@ -543,8 +543,8 @@ fn the_inner_levels_ledgers_are_their_keys() {
     for (lvl, k) in [(0, k0), (1, k1)] {
         assert_eq!(
             (k.key_phys.len(), k.key_words()),
-            (132, 3),
-            "level {lvl}: 108 logical + 2·12 limbs, three base words"
+            (134, 3),
+            "level {lvl}: 110 logical (the x⁷ S-box selectors of hemera 0.4) + 2·12 limbs, three base words"
         );
         assert_eq!(k.cfg.groups, vec![1, 1, k.key_words()]);
         assert_eq!(k.cfg.inputs, 2 + k.key_words());
@@ -591,7 +591,7 @@ fn the_inner_levels_ledgers_are_their_keys() {
         );
         assert!(bits >= 128.0, "level {lvl}: {name} {bits}");
         // the stated figures (`specs/soundness.md`; review D1)
-        let want = [(128.09, 110.23), (128.24, 104.24)][lvl];
+        let want = [(128.09, 110.23), (128.26, 106.26)][lvl];
         assert!(
             (bits - want.0).abs() < 0.01 && (inter - want.1).abs() < 0.01,
             "level {lvl}: {bits} / {inter}"

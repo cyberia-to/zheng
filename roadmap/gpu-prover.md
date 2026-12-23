@@ -17,7 +17,7 @@ measured on an Apple M4 Max, machine shared with other agents:
 - profile 1, `hash.tri` through `joy prove --succinct`: 17.7 s CPU-bound grinding → 1.4 s on Metal after the backends (`audit/prover-profile-2026-10.md`), then 41 ms prove / 0.07 s wall in a fresh process after the fast path's parameters and kernels (soft3 `audit/proof-latency-2026-10.md` §3);
 - profile 5, one IVC step of 2^15 rows: 1.12–1.15 s on Metal, 2.34–2.39 s WebGPU, 2.65–2.70 s CPU; profile 6, the wrap chain: 18.9 s Metal, 49.4 s WebGPU, 59.8 s CPU (`audit/ivc-speed-2-2026-10.md`).
 
-these figures were taken on hemera 0.3.1, which the crate still pins; the frozen hemera 0.4 (more rounds) moves them, and the sweep is zheng#69/#73.
+these figures were taken on hemera 0.3.1; the crate pins hemera 0.4 now (more rounds), which moves them.
 
 what does not exist: a pipeline that stays on the device from trace to proof. constraint evaluation in the zerocheck and the Spartan sumchecks run on the CPU in every backend; the device does hemera, grinding, NTTs and trees, with transfers between phases (on Apple Silicon these are unified-memory hand-offs, not PCIe copies).
 

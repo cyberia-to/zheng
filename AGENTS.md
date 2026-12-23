@@ -206,6 +206,11 @@ no single source file should exceed 500 lines. if it does, split it
 into submodules. entry point files (re-exports only) are the only
 exception.
 
+carried over the limit deliberately, since the hemera 0.4 port (zheng#82)
+added only doc text to them: `rs/src/ccs/mod.rs`, `rs/src/recursion/ivc.rs`,
+`rs/src/recursion/wrap/mod.rs`, `rs/src/recursion/wrap/review.rs`. The
+first two are split next (soft3 `tasks/t1-hemera-0.4-tier.md`).
+
 ## review passes
 
 invoke passes by number. on full audit — run all passes in parallel
@@ -558,7 +563,7 @@ in the `ZHENGPF1` envelope:
 | 3 | state-public v3 — profile 0 plus reads authenticated under the state root | `execution::state` |
 | 4 | machine — nox machine, accumulated per segment, one WHIR decider; grows with segments | `machine`, `accumulate` |
 | 5 | recursive — IVC, constant in steps | `recursion::ivc` |
-| 6 | wrapped — profile 5's final verifier proved by wrap levels, ≤ 64,213 B | `recursion::wrap` |
+| 6 | wrapped — profile 5's final verifier proved by wrap levels, ≤ 64,129 B | `recursion::wrap` |
 
 bits per component: `specs/soundness.md` (conjectured rows remain, so the
 repair's release gate is not passed). measured numbers live in `audit/`
@@ -577,19 +582,19 @@ never transfer one profile's timing or security claims to another.
 
 ## hemera version — state it plainly
 
-the crate pins `cyber-hemera` 0.3 (0.3.1: 4 + 4 full rounds, 16 partial
-rounds with the inverse S-box). the frozen material is hemera 0.4
-(hemera#15: x⁷ in every round, 6 + 6 + 48 rounds); zheng moves to it in
-the draft sweep #69/#73, which waits on the L3b decision (#78 vs #79).
-every gadget, constraint count and measurement on master is hemera 0.3.1.
-never present 0.4 constants as what zheng proves today.
+the crate pins `cyber-hemera` 0.4 (hemera#15: x⁷ in every round, 6 + 6
+full and 48 partial rounds), with nox 0.3 and lens 0.2 — the stack moved to
+it together on the owner's word of 2026-12-21. the L3b choice is option (i):
+the final wrap level at `10f:32:5` keeps the 64 KiB gate (64,129 B over every
+transcript) and the IVC ships at rate 1/16. figures measured under hemera
+0.3.1 before that date are history; quote the audit that states its hemera.
 
 ## the stand — building
 
 zheng builds against sibling path dependencies (`../../<repo>` from `rs/`
-and `cli/`). master needs the hemera 0.3 revisions of the siblings; the
-tips of nox `release/0.4` and lens `release/0.2` already require hemera
-0.4. the exact revisions and commands are in README.md § build; a task
+and `cli/`), every one on the hemera 0.4 tier — the heads of the landing
+set (hemera#28, nox#47, lens#43), which land with this change. the exact
+revisions and commands are in README.md § build; a task
 checkout lives at `~/cyber/zheng/.worktrees/<task>/zheng` beside its own
 siblings (the root `Cargo.toml` excludes `.worktrees`). gates before a
 push: `cargo test --locked --workspace`, `cargo clippy --locked

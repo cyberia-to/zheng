@@ -17,12 +17,12 @@ compositions — so the repair does not pass that gate yet. The succinct
 profile and the zk profile add no conjectured row of their own: they
 inherit the relation-compiler and hash rows exactly as public v3 does.
 
-hash version: the code of this crate pins `cyber-hemera` 0.3 (0.3.1: 4 + 4
-full rounds and 16 partial rounds with the inverse S-box). every gadget,
-constraint count, parameter and bit figure on this page is computed on
-hemera 0.3.1. the frozen material is hemera 0.4 (hemera#15); zheng's move
-to it is the draft sweep zheng#69 / #73, and the figures of that branch are
-not this page's.
+hash version: the code of this crate pins `cyber-hemera` 0.4 (hemera#15:
+x⁷ in every round, 6 + 6 full and 48 partial rounds, Poseidon2 reference
+layers, frozen 2026-10-16). every gadget, constraint count, parameter and
+bit figure on this page is computed on hemera 0.4. figures measured under
+hemera 0.3.1 are history: `audit/README.md` states which hemera the pages ran
+on, by date, and names the pages that say otherwise.
 
 notation: `p = 2^64 − 2^32 + 1`, `log2 p = 63.9999999997`; `Q` = hemera
 queries an attacker makes; "bits" = `−log2` of the success probability.
@@ -33,7 +33,7 @@ queries an attacker makes; "bits" = `−log2` of the success probability.
 |---|---|---|---|---|---|---|
 | public v3 certificate (`execution::certificate`, envelope profile 0) | none beyond the relation compiler: the verifier recompiles the CCS from the program, places `z[0] = 1`, inputs, outputs and cost itself, and evaluates every row exactly | soundness error 0 — the check is deterministic, no challenge is drawn | proven for the compiled relation | direct evaluation; specs/execution.md | — (limits: 4096 program nodes, 64 inputs, 4096 outputs, 2^20 columns) | `rs/tests/certificate_v3.rs`, `rs/tests/attack_fixtures.rs`, `certificate::malleability` |
 | relation compiler (program + subject shape → CCS) | the compiled CCS is satisfiable with prefix `(1, io, cycles)` exactly when nox reduces the program to that output at that cost | — | conjectured (tested, not proven) | differential tests against native nox, mutated witnesses, malleability analysis (every movable wire only multiplies a zero factor) | — | `execution::relation::tests`, `execution::tagged::*`, `certificate::malleability` |
-| relation compiler — hemera node jet (`execution::node`, `relation_node.rs`) | as the relation-compiler row; the node formula is a pure Layer-1 nox program; hemera collision resistance for what a Merkle root then means (hash row) | — (adds no error term: the gadget is exact) | tested, inherits the relation-compiler row | the compiler substitutes one permutation gadget only for a formula equal, token for token, to `node::formula()`; the gadget computes `permute(L ‖ R ‖ 0 ‖ flags ‖ 0⁶)[0..4]` (the `hash_permute` gadget, itself checked against hemera) and charges `node::COST`; the formula reduces under native nox to the same digest at that same cost for every input — its branches test constants of the formula only (round kinds, exponent runs), and its inverse is `x^(p−2)` so `0 ↦ 0` as in hemera; any other subject shape fails closed in both | the formula (`node::COST` = 39,818 cycles, 2,235 nodes, depth 39) | `execution::node::tests`, `tests/node_merkle.rs` (relation = nox = hemera on random paths, output and cycles; tampered sibling / direction / flag; forged root claim; malformed subjects; nox depth headroom), `tests/succinct_bitflip.rs` (node path, ignored) |
+| relation compiler — hemera node jet (`execution::node`, `relation_node.rs`) | as the relation-compiler row; the node formula is a pure Layer-1 nox program; hemera collision resistance for what a Merkle root then means (hash row) | — (adds no error term: the gadget is exact) | tested, inherits the relation-compiler row | the compiler substitutes one permutation gadget only for a formula equal, token for token, to `node::formula()`; the gadget computes `permute(L ‖ R ‖ 0 ‖ flags ‖ 0⁶)[0..4]` (the `hash_permute` gadget, itself checked against hemera) and charges `node::COST`; the formula reduces under native nox to the same digest at that same cost for every input — its branches test constants of the formula only (round kinds), and its S-box is `x⁷` in every round as in hemera 0.4; any other subject shape fails closed in both | the formula (`node::COST` = 19,105 cycles, 2,451 nodes, depth 35) | `execution::node::tests`, `tests/node_merkle.rs` (relation = nox = hemera on random paths, output and cycles; tampered sibling / direction / flag; forged root claim; malformed subjects; nox depth headroom), `tests/succinct_bitflip.rs` (node path, ignored) |
 | state v3 certificate (`execution::state`, envelope profile 3; also the state statements of profile 1) | as public v3, plus: zheng authenticates the reads' `StateEvidence` under the statement's own `state_root` — the leaves fold to the root by `compress4` and every carried table matches its leaf (lens `Brakedown::commit` of the padded fields used as bbg's table digest — commit only, never opened — length in the header) — before any read is pinned | error 0 in zheng given the hash; a read can be forged only by a hemera collision in the root fold or in a table commitment | proven for the compiled relation; reads: the hash row | verifier pins active flag, root limbs, namespace, key, value of every read and the root in the subject; no caller-side duty remains. The statement has no context field: with the witness disclosed no relation could bind one | `MAX_READS = 4096`, `MAX_FIELDS = 2^20` | `execution::state_v3_tests` (`wrong_state_root_is_rejected`, `an_unauthenticated_read_is_rejected_by_zheng_alone`), `execution::state_evidence::tests`, `fixture_wrong_state_root_is_rejected`, `tests/succinct_state.rs` |
 | private state (`execution::private_state`, veil and MITH) | as the state v3 row: zheng authenticates the evidence under the statement's own root and requires all ten public tables before they become relation constants; `PublicStateTables` has crate-private fields | the scheme's own bound (zk / MITH rows); the tables add only the hash row | proven given the hash | `PrivateStateStatement::{prepare, verify_veil, verify_mith}` | 10 namespaces, 2048 fields | `private_state_tests::every_private_state_verifier_authenticates_the_evidence_itself` (wrong root, foreign evidence, re-rooted statement, altered table, altered leaf, missing table — both schemes) |
 | verifying keys (`execution::vk`) | hemera collision resistance (digest) | a key never widens what verifies: it is derived by the verifier from the statement and checked against the statement's program key; with a transcript, the digest binds the proof to its relation | proven (the check is exact); digest binding: the hash row | `program_key` covers program tokens, input count, statement kind; keys have no public constructor and no deserialiser | — | `execution::vk::tests`, `tests/verifying_key.rs`, `veil::tests::keys_must_be_derived_for_the_statement` |
@@ -49,7 +49,7 @@ queries an attacker makes; "bits" = `−log2` of the success probability.
 | MITH challenges | hemera XOF output limbs uniform on F_p | trits exactly uniform | proven given the limbs | rejection: limbs `< p − 1`, `p − 1 ≡ 0 mod 3`, trit = limb mod 3 | — | `zk::soundness_tests::challenge_trits_come_from_an_exact_rejection_sampler` |
 | transcript, base-field challenge (`Transcript::squeeze_challenge`, wide rule) | hemera XOF as a random oracle | statistical distance from uniform `≤ p / 2^192 < 2^-128` per limb for uniform bytes; exactly uniform for hemera's canonical-limb output | proven | each limb is a 192-bit integer (three output limbs) reduced mod p | 24 bytes per limb | `transcript::tests::reduce_192_is_the_integer_modulo_p`, `hemera_output_limbs_are_canonical` |
 | transcript, extension challenge (`Transcript::squeeze_fp3`) | as above; `t³ − t − 1` irreducible over F_p | three limbs, each `< 2^-128` from uniform; field size `p³ = 2^191.9999999990` | proven | `gcd(x^p − x, t³ − t − 1) = 1` computed in the test | — | `field::tests::fp3_modulus_has_no_root_in_goldilocks`, `transcript::tests::fp3_challenges_*` |
-| hash (hemera, 4-limb output) | collision resistance and random-oracle behaviour of Poseidon2 over Goldilocks with hemera's parameters | generic birthday bound `p^2 = 2^127.9999999993` classical; `p^(4/3) ≈ 2^85.3` quantum (BHT) | conjectured. the code proves and hashes with hemera 0.3.1 (inverse S-box partial rounds, parameters marked experimental). the frozen material is hemera 0.4 (hemera#15: x⁷ in every round, 6 + 6 full and 48 partial rounds, Poseidon2 reference layers, frozen 2026-10-16), under the public cryptanalysis campaign (hemera `audit/campaign.md`, gate G3); zheng moves to it with zheng#69 / #73. generic bounds until the campaign passes | generic bounds only | hemera round counts and output width (hemera repo) | — |
+| hash (hemera, 4-limb output) | collision resistance and random-oracle behaviour of Poseidon2 over Goldilocks with hemera's parameters | generic birthday bound `p^2 = 2^127.9999999993` classical; `p^(4/3) ≈ 2^85.3` quantum (BHT) | conjectured. the code proves and hashes with hemera 0.4 (hemera#15: x⁷ in every round, 6 + 6 full and 48 partial rounds, Poseidon2 reference layers, frozen 2026-10-16), under the public cryptanalysis campaign (hemera `audit/campaign.md`, gate G3). generic bounds until the campaign passes | generic bounds only | hemera round counts and output width (hemera repo) | — |
 
 ## machine proofs and accumulation (envelope profile 4)
 
@@ -90,12 +90,13 @@ at 24 grinding bits).
 
 Shipped under profile 6 since `audit/ivc-speed-2026-10.md`
 (`ivc::SHIPPED_RATE`, every IVC tree 4-ary, the decider's schedule
-rebalanced — `recursion::whir::schedule`): rate 1/8, 16 grinding bits —
-`J = 88` claims, `t = 77` spot checks, `query_pow = 16`, `comb_pow = 17`;
-the step circuit 24,259 of 2^15 rows. Rows: combine 128.19, spot 128.08;
-decider batch combine 128.80, fold ≥ 128.24, shift ≥ 128.04, fin 128.11,
-OOD ≥ 154.4; interactively the weakest round carries 111.04 bits (the
-decider's second shift after its 17 query bits). The tree fan-in changes
+rebalanced — `recursion::whir::schedule`): rate 1/16, 16 grinding bits —
+`J = 88` claims, `t = 58` spot checks, `query_pow = 16`, `comb_pow = 17`;
+the step circuit 28,615 of 2^15 rows under hemera 0.4 (34,090 at rate 1/8, which `ivc::key` refuses). Rows: combine 128.34, spot 128.28;
+decider batch combine 128.85, fold ≥ 128.68, shift ≥ 128.22, fin 128.94,
+OOD ≥ 154.0; interactively the weakest round carries 111.34 bits (the
+accumulation's combination after its 17 bits). Figures of
+`wrap::fastverify_review::the_shipped_ivc_profile_rows_and_interactive_figure`. The tree fan-in changes
 no IOP row (binding is the words row).
 
 | component | assumption | bits claimed | status | argument | controlling parameter | test |
@@ -120,21 +121,25 @@ Every number below is printed and checked ≥ 128 by
 (inner 1/16 with 16 grinding bits, inner 1/64 and 1/256 with 24, inner
 1/128 with 22, final 1/256 with 30 and 1/512 with 24 and 26), by
 `recursion::wrap::review::the_shipped_wrap_levels_reach_128_bits_and_their_interactive_rows_are_stated`
-(the shipped chain `wrap::SHIPPED` = `4i:16,7i:22,9f:26`, measured in
+(the shipped chain `wrap::SHIPPED` = `4i:16,7i:22,10f:32:5`, measured in
 `audit/wrap-fastverify-2026-10.md` and `audit/ivc-speed-2026-10.md`:
-inner 1/16 with 16 grinding bits (2^16 rows), inner 1/128 with 22 (2^15),
-final 1/512 with 26 (2^14) — weakest rows 128.09 / 128.24 / 128.40) and by
+inner 1/16 with 16 grinding bits (2^16 rows), inner 1/128 with 22 (2^16),
+final 1/1024 with 32, folding factor 5 (2^15) — weakest rows 128.09 / 128.26 / 128.07: levels 0
+and 1 of the derived keys asserted by `tests/proof_stack_review.rs`
+(`(128.09, 110.23), (128.26, 106.26)`), the final level by `wrap::review`
+(`(128.07, 96.07)`), whose shape model asserts the same 128.26 / 106.26 for
+the middle level at 2^16 rows) and by
 `examples/wrap_bench` for the derived keys. Every field-native schedule
 keeps lens's queries per round and re-chooses per round the Johnson
 regime, OOD count and fold/query grinding for the least grinding work
 (`recursion::whir::schedule`; each term recomputed by lens's ledger,
-`tests/ivc_speed_review.rs`): the final level grinds fold 22/22/22 and
-query 24/24/27 (was 17/20/25 and 26/26/26), level 1's combination 21
+`tests/ivc_speed_review.rs`): the final level grinds fold 27/31/31 and
+query 31/32/32 (under `9f:26`: 22/22/22 and 24/24/27), level 1's combination 21
 (was 26). The ≥ 128 figures price grinding as hemera work:
 interactively (every grinding removed — fold, query and combination
-challenges) the weakest rounds carry 110.23 / 104.24 / 101.89 bits
-(the final level's `fin` after its 27-bit query grinding — the
-queries 24/18/14 keep the proof ≤ 64,213 B over every transcript), so
+challenges) the weakest rounds carry 110.23 / 106.26 / 96.07 bits
+(the final level's `shift_2` after round 1's 32-bit query grinding; under `9f:26` it was 101.89, `fin` after 27 bits — the
+queries 24/18/14 kept the proof ≤ 64,213 B over every transcript under hemera 0.3 and `9f:26`; `10f:32:5` bounds at 64,129 B now), so
 the non-interactive bound `Q·2^-128` assumes a prover's `Q` counts every
 grinding permutation. The previous chain (`6i,8i,8f:30`,
 `audit/wrap-2026-10.md`) carried 98.02 interactively at its final level.

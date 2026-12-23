@@ -156,21 +156,23 @@ Envelope::from_bytes_for(&bytes, &tokens)?.verify_program(&tokens, None)?; // fi
 body:
 
 ```text
-format     u8      WRAPPED_FORMAT = 6 (2: the program by its digest; 3: the
+format     u8      WRAPPED_FORMAT = 7 (2: the program by its digest; 3: the
                    chain wrap::SHIPPED, final-level message digests; 4: the
                    final level at 26 grinding bits; 5: inner keys over the
-                   base field; 6: the IVC at rate 1/8 under 4-ary trees)
-chain      8 B     the IVC WHIR header (rate 1/8, ivc::SHIPPED_RATE; 16
+                   base field; 6: the IVC at rate 1/8 under 4-ary trees;
+                   7: hemera 0.4, the IVC at rate 1/16 and the final level
+                   at 1/1024 with 32 grinding bits and folding factor 5)
+chain      8 B     the IVC WHIR header (rate 1/16, ivc::SHIPPED_RATE; 16
                    grinding bits, ivc::SHIPPED_POW)
            u8 L    wrap levels (3), then per level 8 B WHIR header and
                    u8 mode (0 inner, 1 final); decoding admits only
-                   wrapped::chain() = wrap::SHIPPED "4i:16,7i:22,9f:26":
+                   wrapped::chain() = wrap::SHIPPED "4i:16,7i:22,10f:32:5":
                    1/16 inner, 16 grinding bits · 1/128 inner, 22 ·
-                   1/512 final, 26 (folding 4)
+                   1/1024 final, 32 (folding 5)
 statement          the machine statement (program digest), exactly as
                    profiles 4 and 5
 proof      varint n ≤ MAX_PROOF_BYTES (65,536 = wrap::MAX_FINAL_BYTES; the
-           admitted key's bound is 64,213 B), then n bytes of
+           admitted key's bound is 64,129 B), then n bytes of
            FinalProof::to_bytes: u8 log_rows · u64 start · u64 segments ·
            chain · the deferred nox-public claim (point, value) · the
            final wrap proof; fixed-width LE, canonical limbs (< p)

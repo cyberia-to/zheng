@@ -67,11 +67,10 @@ The init DAG is canonical: post-order over program then subject,
 structurally equal nouns share one id; then one `STATE` entry per read;
 ids `1..=P`.
 
-The PERM block is hemera 0.3.1's permutation (`machine::hemera`: 4 + 4 full
-rounds and 16 partial rounds with an inverse witness, `ROUNDS` = 24 round
-phases in a 32-row block), the version this crate pins. The frozen hemera
-0.4 (60 rounds of x⁷) re-cuts the block — four partial rounds a row — on
-the draft sweep zheng#69 / #73, not on this branch.
+The PERM block is hemera 0.4's permutation (`machine::hemera`: 6 + 6 full
+rounds and 48 partial rounds of x⁷, `ROUNDS` = 60 rounds over 24 round
+phases of a 32-row block — one full round a row, four partial rounds a row
+(`layout::QUAD`)), the version this crate pins.
 
 ### memory
 

@@ -128,8 +128,8 @@ fn recorded_run(log_domain: u32, arity: crate::recursion::word::Arity) {
     for (r, c) in [
         (0usize, gate_out(0)),
         (b.gates.len() / 4 + 1, BACC),
-        (b.rows() - 1, PY8),
-        (b.rows() - 3, PW + 2),
+        (b.rows() - 1, PY12),
+        (b.rows() - 4, PW + 2),
     ] {
         let mut bad = t1.clone();
         bad.row_mut(r)[c] += Goldilocks::ONE;
@@ -248,8 +248,8 @@ fn free_by_design(p: &Pre, r: usize, c: usize) -> bool {
             _ => true,
         };
     }
-    if let Some(ph) = (0..4).find(|&k| on(pre::PERM + k)) {
-        if ph < 3 || c < PRT {
+    if let Some(ph) = (0..PERM_ROWS).find(|&k| on(pre::PERM + k)) {
+        if ph + 1 < PERM_ROWS || c < PRT {
             return false;
         }
         return match c {

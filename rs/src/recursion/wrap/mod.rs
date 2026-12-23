@@ -76,14 +76,20 @@ use crate::air::num::{Graph, Num, record};
 use crate::air::{Air, Public, Shape, Vals};
 
 /// The shipped chain of levels over the IVC proof, innermost first, as
-/// the benches spell it (`<log inv rate><i|f>[:<grinding bits>]`): inner
-/// 1/16 grinding 16 bits (2^16 rows), inner 1/128 grinding 22 (2^15; its
-/// key over the base field, `splitkey`, so the final circuit fits 2^14),
-/// final 1/512 grinding 26 (2^14): the outermost proof is ≤ 64,213 B
-/// over every transcript ([`max_proof_bytes`] ≤ [`MAX_FINAL_BYTES`]), so a
-/// profile-6 envelope of a statement up to ≈ 1.3 KB fits 64 KiB —
-/// `audit/wrap-fastverify-2026-10.md`.
-pub const SHIPPED: &str = "4i:16,7i:22,9f:26";
+/// the benches spell it (`<log inv rate><i|f>[:<grinding bits>[:<fold>]]`): inner
+/// 1/16 grinding 16 bits (2^16 rows), inner 1/128 grinding 22 (33,798 rows, so 2^16; its
+/// key over the base field, `splitkey`), final 1/1024 grinding 32 with
+/// folding factor 5 (23,922 rows, so 2^15; both counts measured end to
+/// end at the shipped IVC rate 1/16 on galapot, 2026-12-22): the outermost proof is
+/// ≤ 64,129 B over every transcript ([`max_proof_bytes`] ≤
+/// [`MAX_FINAL_BYTES`]), 128.07 bits at the weakest row, so a profile-6
+/// envelope of a statement up to 1,356 B (65,536 − 64,129 − 51) fits
+/// 64 KiB. The price is the prover: on galapot (M4 Max, 16 threads,
+/// 2026-12-22) the final level proves `add.tri` in 7,003 s and 20.2 GB, to a
+/// 62,945 B final envelope (on 4 threads it did not finish within 355 min,
+/// zheng run 40334403053) — `audit/wrap-frontier-hemera-0.4-2026-10-26.md`
+/// § galapot, 2026-12-22.
+pub const SHIPPED: &str = "4i:16,7i:22,10f:32:5";
 
 /// The outermost proof's size bound: 64 KiB, by construction.
 pub const MAX_FINAL_BYTES: usize = 65_536;

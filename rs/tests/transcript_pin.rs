@@ -6,7 +6,8 @@
 //! changed: the pins were #52's prover output (`feat/machine-opcodes`
 //! 9d758ed, checked byte for byte), which the recursion refactor keeps.
 //! Re-pinned once more when the statement bound its program by digest
-//! (`MachineStatement::bytes` v2, the only input that changed).
+//! (`MachineStatement::bytes` v2, the only input that changed), and again
+//! on hemera 0.4 (2026-12-21): every hash in the proof moved.
 
 mod common;
 
@@ -39,5 +40,5 @@ fn machine_proofs_are_byte_identical_to_the_pre_recursion_prover() {
     assert_eq!(many, PIN_TREE);
 }
 
-const PIN_ADD: &str = "70dab40f5cebc514e05c79a969610528f382f7da7f97904227aa0e17e60d5760";
-const PIN_TREE: &str = "cfeee685d4858a53b3f3bed9a5c57211ae6cae37bb159ab5a07306a73a53c05f";
+const PIN_ADD: &str = "b2ebe8023ec24bfd2c2dab0c8594dd4df4fdb6e34a15dc3542cda72528bc80b3";
+const PIN_TREE: &str = "89435aa6b36a01786bdc1a1a11bb37aa355bbe9535b3d572e7215075035f9bbc";

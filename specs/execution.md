@@ -77,18 +77,17 @@ The node jet. `execution::node::formula()` is a pure Layer-1 nox formula
 on the subject `[[L R] flags]` (`L`, `R` digest nouns `[[a b] [c d]]`,
 `flags` an atom) whose reduction is `permute(L ‖ R ‖ 0 ‖ flags ‖ 0⁶)[0..4]`
 as a digest noun: hemera's `tree::hash_node` (`flags` 2 interior, 3 root),
-the step of `hemera::merkle` paths. Its partial-round inverse (hemera 0.3.1, the version this crate pins) is
-`x^(p−2)` by square-and-multiply over the exponent's runs of equal bits
-(31 ones, a zero, 32 ones), so every branch in it tests a constant of
-the formula and its cost is `node::COST` = 39,818 cycles for every input.
+the step of `hemera::merkle` paths. Its S-box is `x⁷` in every round (hemera 0.4, the version this crate
+pins), so every branch in it tests a constant of the formula and its cost
+is `node::COST` = 19,105 cycles for every input.
 When the compiler evaluates a formula equal to it, token for token, it
 emits one permutation gadget over the eight limbs and the flags (no bit
 decomposition) and charges `node::COST`; on any other subject shape it
 fails closed, as nox's reduction does. Any other formula, including a
 near-copy, is compiled pattern by pattern. Pattern 15 on `[L R]` and the
 node are different functions (structural versus raw-limb hashing); a
-program chooses its tree. The formula is 2,235 program nodes and nests
-39 deep; nox's reduction of it stays inside nox's depth limit when
+program chooses its tree. The formula is 2,451 program nodes and nests
+35 deep; nox's reduction of it stays inside nox's depth limit when
 entered at any depth the compiler admits (tested at 640).
 
 The native private backend supports atom call witnesses (16), with checked continuation.

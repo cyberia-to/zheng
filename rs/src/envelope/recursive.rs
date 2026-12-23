@@ -62,7 +62,7 @@ pub fn admitted(whir: &WhirParams, log_rows: u32) -> bool {
 
 /// The roots of the IVC keys' committed words (`ivc::Key::kw_root`) of
 /// every IVC parameter set a verifier admits — profile 5's two sets and
-/// profile 6's IVC (rate 1/8, 16 grinding bits) — as the CPU derives them. The
+/// profile 6's IVC (rate 1/16, 16 grinding bits) — as the CPU derives them. The
 /// decider opens the key words against this root natively, and deriving
 /// it runs on the process's prover backend (Merkle levels, coset leaves,
 /// permutation batches): a key whose root is not pinned here is refused,
@@ -73,28 +73,28 @@ pub const KEY_ROOTS: [([u8; 8], [u64; 4]); 3] = [
     (
         [1, 4, 4, 24, 128, 0, 1, 8],
         [
-            4491905516725670020,
-            3328524470941199224,
-            7822895334886079753,
-            284418518571696544,
+            9804834021163214186,
+            2792989927156225692,
+            14506792461181473013,
+            6073973955248278210,
         ],
     ),
     (
         [1, 6, 4, 24, 128, 0, 1, 8],
         [
-            12054528635242799571,
-            12665011618142561561,
-            5178125058008943233,
-            14871959739192700421,
+            15153967466437533283,
+            13760830149384170492,
+            2050993069920361331,
+            3046947566681642971,
         ],
     ),
     (
-        [1, 3, 4, 16, 128, 0, 1, 8],
+        [1, 4, 4, 16, 128, 0, 1, 8],
         [
-            14487870178850513477,
-            16787388207891397930,
-            14712683618482113395,
-            17511682741490682146,
+            5472170140801953700,
+            4765132329056436733,
+            15620549331702754136,
+            1362864767503111462,
         ],
     ),
 ];

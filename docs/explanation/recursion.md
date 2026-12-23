@@ -36,7 +36,7 @@ measured with binary trees (`audit/recursion-2026-10.md`, `audit/recursive-envel
 
 the IVC proof's final verifier is itself proved by three wrap levels of the recursion circuit (`rs/src/recursion/wrap/`): two inner levels and one final level at a low rate, whose proof the verifier checks natively. the program is bound by its digest.
 
-measured: the final proof is at most 64,213 B over every transcript (`wrap::tests::the_shipped_final_proof_is_at_most_64_kib_over_every_transcript`), 63,029 B for add.tri, verified in 1.9–2.2 ms with the statement prepared (`audit/ivc-speed-2026-10.md`); the wrap chain proves in 18.9 s on Metal, the whole profile-6 process in 21.9 s (`audit/ivc-speed-2-2026-10.md`). this is the profile that meets the ≤ 64 KB goal for any computation; it does not meet ≤ 1 ms verification, and it runs on aggregators, not on the user's device path.
+measured under hemera 0.4: the final proof is at most 64,129 B over every transcript (`wrap::tests::the_shipped_final_proof_is_at_most_64_kib_over_every_transcript`), 62,945 B for add.tri, verified in 2.55 ms; the final level alone proves in 7,003 s on 16 CPU threads, its 2^32 grinding dominating (`audit/wrap-frontier-hemera-0.4-2026-10-26.md`, galapot, 2026-12-22). under hemera 0.3.1 the chain proved in 18.9 s on Metal (`audit/ivc-speed-2-2026-10.md`); that figure is history. this is the profile that meets the ≤ 64 KB goal for any computation; it does not meet ≤ 1 ms verification, and it runs on aggregators, not on the user's device path.
 
 ## 4. what is proven and what is not
 

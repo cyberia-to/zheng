@@ -157,8 +157,8 @@ fn free_by_design(p: &Pre, r: usize, c: usize) -> bool {
             _ => true,
         };
     }
-    if let Some(ph) = (0..4).find(|&k| on(pre::PERM + k)) {
-        if ph < 3 || c < PRT {
+    if let Some(ph) = (0..PERM_ROWS).find(|&k| on(pre::PERM + k)) {
+        if ph + 1 < PERM_ROWS || c < PRT {
             return false;
         }
         return match c {
@@ -400,7 +400,7 @@ fn values_the_native_verifier_refuses_break_both_wrap_modes() {
 }
 
 /// The shipped chain's levels (`audit/wrap-fastverify-2026-10.md`:
-/// `4i:16,7i:22,9f:26`, grinding 16 / 22 / 26 bits) reach 128 bits on
+/// `4i:16,7i:22,10f:32:5`, grinding 16 / 22 / 32 bits) reach 128 bits on
 /// every row; the weakest row of each level and its interactive value
 /// (every grinding removed: folds, queries, the combination) as printed
 /// in the audit.
@@ -410,19 +410,23 @@ fn the_shipped_wrap_levels_reach_128_bits_and_their_interactive_rows_are_stated(
     let mut weakest = Vec::new();
     for (rate, pow, n, mode, reads) in [
         (4u8, 16u8, 16usize, Mode::Inner, 0usize),
-        (7, 22, 15, Mode::Inner, 0),
-        (9, 26, 14, Mode::Final, 1 << 18),
+        (7, 22, 16, Mode::Inner, 0),
+        (10, 32, 15, Mode::Final, 1 << 18),
     ] {
         let mut whir = base;
         whir.log_inv_rate = rate;
         whir.pow_bits = pow;
+        if mode == Mode::Final {
+            whir.folding_factor = 5;
+        }
         let params = WrapParams { whir, n, mode };
         let fresh = crate::accumulate::fresh_ood(&whir, n + super::CBITS).unwrap();
-        // the levels' own opening configurations: an inner key is 132
-        // physical columns (`splitkey`: 108 logical + 2·12 limbs) in three
-        // base words (`tests/proof_stack_review.rs` checks the derived keys)
+        // the levels' own opening configurations: an inner key is 134
+        // physical columns (`splitkey`: 110 logical, with hemera 0.4's x⁷
+        // S-box selectors, + 2·12 limbs) in three base words
+        // (`tests/proof_stack_review.rs` checks the derived keys)
         let key_words = if mode == Mode::Inner {
-            crate::recursion::splitkey::words(132)
+            crate::recursion::splitkey::words(134)
         } else {
             0
         };
@@ -474,12 +478,12 @@ fn the_shipped_wrap_levels_reach_128_bits_and_their_interactive_rows_are_stated(
     }
     // the figures `specs/soundness.md` and the audit state, under the
     // rebalanced schedule (`whir::schedule`; `audit/ivc-speed-2026-10.md`):
-    // weakest 128.09 / 128.24 / 128.40, interactively 110.23 / 104.24 /
-    // 101.89 (final: `fin` after its 27 bits) — five input words at each
+    // weakest 128.09 / 128.26 / 128.07, interactively 110.23 / 106.26 /
+    // 96.07 (final: `shift_2` after round 1's 32-bit query grinding) — five input words at each
     // inner level (`audit/proof-stack-review-2026-10.md` D1)
     for (got, want) in weakest
         .iter()
-        .zip([(128.09, 110.23), (128.24, 104.24), (128.40, 101.89)])
+        .zip([(128.09, 110.23), (128.26, 106.26), (128.07, 96.07)])
     {
         assert!(
             (got.0 - want.0).abs() < 0.01 && (got.1 - want.1).abs() < 0.01,

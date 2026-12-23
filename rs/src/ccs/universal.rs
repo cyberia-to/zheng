@@ -14,40 +14,43 @@
 //! accumulator of the legacy fold (unsound; feature `legacy`, removed in
 //! phase 5) and one decider, whatever the program.
 //!
-//! Witness layout (`Z_LEN` = 96, padded to 128 for the lens):
+//! Witness layout (hemera 0.4, 60 rounds; `Z_LEN` = 135, padded to 256
+//! for the lens):
 //!
 //! ```text
-//! z[0..16]   r_t             z[16..32]  r_{t+1}         z[32]  1
-//! z[33..51]  s_0..s_17       pattern selectors, one-hot on r0_t
-//! z[51..76]  u_0..u_24       Poseidon2 round selectors, one-hot on r14_t
-//!                            when s_15 = 1, all zero otherwise
-//! z[76] π    partial-round flag  = Σ_{j=3..18} u_j
-//! z[77] κ    round-counter flag  = s_15 − u_24
-//! z[78] rc   round constant      = Σ_{j=3..18} RC[128+j−3] · u_j
-//! z[79..87]  state_k[8..16]      capacity at row t   (prover-supplied)
-//! z[87..95]  state_{k+1}[8..16]  capacity at row t+1 (prover-supplied)
-//! z[95] y    inv(state_k[0] + rc), the partial-round S-box witness
+//! z[0..16]     r_t             z[16..32]  r_{t+1}         z[32]  1
+//! z[33..51]    s_0..s_17       pattern selectors, one-hot on r0_t
+//! z[51..112]   u_0..u_60       Poseidon2 round selectors, one-hot on r14_t
+//!                              when s_15 = 1, all zero otherwise
+//! z[112] π     partial-round flag  = Σ_{j=5..53} u_j
+//! z[113] κ     round-counter flag  = s_15 − u_60
+//! z[114] rc    round constant      = Σ_{j=5..53} RC[192+j−5] · u_j
+//! z[115..123]  state_k[8..16]      capacity at row t   (prover-supplied)
+//! z[123..131]  state_{k+1}[8..16]  capacity at row t+1 (prover-supplied)
+//! z[131..135]  x², x³, x⁴, x⁷ of x = state_k[0] + rc, the partial-round
+//!              S-box witnesses (degree-2 rows)
 //! ```
 //!
-//! Constraint rows (`NUM_ROWS` = 64):
+//! Constraint rows (`NUM_ROWS` = 128, rows 104..128 empty):
 //!
 //! ```text
-//!  0..18  s_p · (r0 − p) = 0          one row per pattern p
-//!  18     Σ_p s_p − 1 = 0
-//! 19..44  u_k · (r14 − k) = 0         one row per round k ∈ 0..25
-//!  44     Σ_k u_k − s_15 = 0
-//!  45     π − Σ_{j=3..18} u_j = 0
-//!  46     κ − s_15 + u_24 = 0
-//!  47     rc − Σ_j RC_j · u_j = 0
-//! 48..64  pattern rows: every pattern's constraints, each multiplied by
-//!         its gate (s_p, π or κ); rows are shared across patterns because
-//!         exactly one gate is live on any satisfying witness
+//!  0..18   s_p · (r0 − p) = 0          one row per pattern p
+//!  18      Σ_p s_p − 1 = 0
+//! 19..80   u_k · (r14 − k) = 0         one row per round k ∈ 0..61
+//!  80      Σ_k u_k − s_15 = 0
+//!  81      π − Σ_{j=5..53} u_j = 0
+//!  82      κ − s_15 + u_60 = 0
+//!  83      rc − Σ_j RC_j · u_j = 0
+//! 84..104  pattern rows: every pattern's constraints, each multiplied by
+//!          its gate (s_p, π or κ); rows are shared across patterns because
+//!          exactly one gate is live on any satisfying witness (the
+//!          Poseidon2 partial round takes rows 84..104 of slot family 0)
 //! ```
 //!
 //! Soundness of the gating: rows 0..18 force exactly one `s_p` to be
 //! non-zero (two non-zero selectors would need two values of r0) and the
 //! sum row makes it 1, so the pattern terms of every other pattern vanish
-//! identically. Rows 19..44 do the same for `u` under s_15 = 1 and force
+//! identically. Rows 19..80 do the same for `u` under s_15 = 1 and force
 //! `u = 0` under s_15 = 0, so π and κ are 0 on every non-hash row — the
 //! Poseidon2 terms cannot leak into another pattern's rows.
 //!
@@ -63,110 +66,13 @@ use std::sync::OnceLock;
 
 use nebu::Goldilocks;
 
-use hemera::constants::ROUND_CONSTANTS;
+use hemera::constants::{NUM_EXTERNAL, ROUND_CONSTANTS};
 use hemera::field::{Goldilocks as HGold, MATRIX_DIAG_16};
 
-use crate::types::{CCSInstance, CCSWitness, SparseMatrix};
+use crate::types::{CCSInstance, SparseMatrix};
 
-/// Number of nox reduction patterns (tags 0..17).
-pub const NUM_PATTERNS: usize = 18;
-/// Poseidon2 rows per hash block: 24 round rows + the squeeze row (r14 = 24).
-pub const NUM_ROUNDS: usize = 25;
-/// First partial round index (r14 = 3 transitions into hemera partial round 0).
-pub const PARTIAL_FIRST: usize = 3;
-/// Number of partial rounds.
-pub const NUM_PARTIAL: usize = 16;
-
-/// Length of the universal witness before padding.
-pub const Z_LEN: usize = 96;
-/// Rows of the universal instance.
-pub const NUM_ROWS: usize = 64;
-
-/// z-index of register r at row t.
-pub const fn reg_t(r: usize) -> usize {
-    r
-}
-/// z-index of register r at row t+1.
-pub const fn reg_t1(r: usize) -> usize {
-    r + 16
-}
-/// z-index of the constant 1.
-pub const CONST_IDX: usize = 32;
-/// z-index of pattern selector s_p.
-pub const fn sel(p: usize) -> usize {
-    33 + p
-}
-/// z-index of round selector u_k.
-pub const fn round_sel(k: usize) -> usize {
-    51 + k
-}
-/// z-index of the partial-round flag π.
-pub const IDX_PI: usize = 76;
-/// z-index of the round-counter flag κ.
-pub const IDX_KAPPA: usize = 77;
-/// z-index of the round constant rc.
-pub const IDX_RC: usize = 78;
-/// z-index of state_k[8 + i] (capacity at row t).
-pub const fn cap_k(i: usize) -> usize {
-    79 + i
-}
-/// z-index of state_{k+1}[8 + i] (capacity at row t+1).
-pub const fn cap_k1(i: usize) -> usize {
-    87 + i
-}
-/// z-index of the S-box inverse witness y.
-pub const IDX_Y: usize = 95;
-
-/// z-index of Poseidon2 state_k[i]: rate in the trace registers
-/// (r4-r7 = state[0..4], r10-r13 = state[4..8]), capacity in the aux columns.
-pub const fn sk(i: usize) -> usize {
-    match i {
-        0..=3 => reg_t(4 + i),
-        4..=7 => reg_t(10 + i - 4),
-        _ => cap_k(i - 8),
-    }
-}
-/// z-index of state_{k+1}[i].
-pub const fn sk1(i: usize) -> usize {
-    match i {
-        0..=3 => reg_t1(4 + i),
-        4..=7 => reg_t1(10 + i - 4),
-        _ => cap_k1(i - 8),
-    }
-}
-
-// ── rows ─────────────────────────────────────────────────────────────────────
-
-const ROW_SEL: usize = 0; // + p
-const ROW_SEL_SUM: usize = 18;
-const ROW_ROUND: usize = 19; // + k
-const ROW_ROUND_SUM: usize = 44;
-const ROW_PI: usize = 45;
-const ROW_KAPPA: usize = 46;
-const ROW_RC: usize = 47;
-const ROW_PAT: usize = 48; // + i, i ∈ 0..16
-
-// ── slots ────────────────────────────────────────────────────────────────────
-
-const A0: usize = 0;
-const B0: usize = 1;
-const C0: usize = 2;
-const D0: usize = 3;
-const E0: usize = 4;
-const A1: usize = 5;
-const B1: usize = 6;
-const C1: usize = 7;
-const D1: usize = 8;
-const E1: usize = 9;
-const F: usize = 10;
-const G: usize = 11;
-const H: usize = 12;
-const I: usize = 13;
-const P: usize = 14;
-const NUM_MATRICES: usize = 15;
-/// The two degree-3 slot triples.
-const CDE0: (usize, usize, usize) = (C0, D0, E0);
-const CDE1: (usize, usize, usize) = (C1, D1, E1);
+mod layout;
+pub use layout::*;
 
 fn hg(h: HGold) -> Goldilocks {
     Goldilocks::new(h.as_canonical_u64())
@@ -176,9 +82,9 @@ fn neg(x: Goldilocks) -> Goldilocks {
     Goldilocks::ZERO - x
 }
 
-/// The hemera round constant of partial round `pr` (0..16).
+/// The hemera round constant of partial round `pr` (0..48).
 pub fn partial_rc(pr: usize) -> Goldilocks {
-    hg(ROUND_CONSTANTS[128 + pr])
+    hg(ROUND_CONSTANTS[NUM_EXTERNAL + pr])
 }
 
 /// A linear form over z: Σ coeff · z[col].
@@ -285,26 +191,34 @@ fn build() -> CCSInstance {
     b.put(
         P,
         ROW_KAPPA,
-        &[(IDX_KAPPA, one()), (sel(15), m1()), (round_sel(24), one())],
+        &[
+            (IDX_KAPPA, one()),
+            (sel(15), m1()),
+            (round_sel(NUM_ROUNDS - 1), one()),
+        ],
     );
     b.put(P, ROW_RC, &rc);
 
-    // ── Poseidon2 partial round (gate π), slot family 0 on rows 48..64 ──────
-    // Row 0: y · (state_k[0] + rc) − 1 = 0
-    b.prod(
-        ROW_PAT,
-        CDE0,
-        IDX_PI,
-        &[(IDX_Y, one())],
-        &[(sk(0), one()), (IDX_RC, one())],
-    );
-    b.lin(ROW_PAT, A0, B0, IDX_PI, &[(CONST_IDX, m1())]);
-    // Rows 1..16: matmul_internal, sum = state_{k+1}[1] − DIAG[1]·state_k[1]:
+    // ── Poseidon2 partial round (gate π), slot family 0 on rows 84..104 ─────
+    // x = state_k[0] + rc; rows 0..4: y2 = x·x, y3 = y2·x, y4 = y2·y2,
+    // y = y4·y3 (= x⁷), each `gate · l · r − gate · witness = 0`.
+    let x = [(sk(0), one()), (IDX_RC, one())];
+    let sbox = [
+        (IDX_Y2, x.to_vec(), x.to_vec()),
+        (IDX_Y3, vec![(IDX_Y2, one())], x.to_vec()),
+        (IDX_Y4, vec![(IDX_Y2, one())], vec![(IDX_Y2, one())]),
+        (IDX_Y, vec![(IDX_Y4, one())], vec![(IDX_Y3, one())]),
+    ];
+    for (i, (out, l, r)) in sbox.iter().enumerate() {
+        b.prod(ROW_PAT + i, CDE0, IDX_PI, l, r);
+        b.lin(ROW_PAT + i, A0, B0, IDX_PI, &[(*out, m1())]);
+    }
+    // Rows 4..19: matmul_internal (row 19 stays empty), sum = state_{k+1}[1] − DIAG[1]·state_k[1]:
     //   i = 1:  state_{k+1}[0] − DIAG[0]·y − sum = 0
     //   i ≥ 2:  state_{k+1}[i] − DIAG[i]·state_k[i] − sum = 0
     let diag: Vec<Goldilocks> = MATRIX_DIAG_16.iter().map(|&d| hg(d)).collect();
     b.lin(
-        ROW_PAT + 1,
+        ROW_PAT + 4,
         A0,
         B0,
         IDX_PI,
@@ -317,7 +231,7 @@ fn build() -> CCSInstance {
     );
     for i in 2..16 {
         b.lin(
-            ROW_PAT + i,
+            ROW_PAT + 3 + i,
             A0,
             B0,
             IDX_PI,
@@ -330,7 +244,7 @@ fn build() -> CCSInstance {
         );
     }
 
-    // ── pattern gadgets, slot family 1 + {F,G,H,I} on rows 48..64 ───────────
+    // ── pattern gadgets, slot family 1 + {F,G,H,I} on rows 84..100 ──────────
     // 0 axis: r9 − r8 + 1 = 0 (budget decrement).
     b.lin(
         ROW_PAT,
@@ -485,103 +399,8 @@ pub fn universal_ccs() -> &'static CCSInstance {
     CELL.get_or_init(build)
 }
 
-/// Poseidon2 capacity columns of one witness: state_k[8..16], state_{k+1}[8..16].
-#[derive(Clone, Copy, Debug, Default)]
-pub struct Capacity {
-    pub k: [Goldilocks; 8],
-    pub k1: [Goldilocks; 8],
-}
-
-/// Build the universal witness for the pair (row t, row t+1).
-///
-/// Selectors, round selectors, flags, the round constant and the S-box
-/// inverse are all derived from the registers — the prover supplies only
-/// the capacity columns (`caps`, needed on hash rows). A tag outside 0..18
-/// or a round index outside 0..25 leaves the one-hot rows unsatisfiable;
-/// the commit-time gate reports such rows.
-pub fn universal_witness(
-    regs_t: &[Goldilocks; 16],
-    regs_t1: &[Goldilocks; 16],
-    caps: Option<&Capacity>,
-) -> CCSWitness {
-    let mut z = vec![Goldilocks::ZERO; Z_LEN];
-    z[..16].copy_from_slice(regs_t);
-    z[16..32].copy_from_slice(regs_t1);
-    z[CONST_IDX] = Goldilocks::ONE;
-
-    let tag = regs_t[0].canonicalize().as_u64();
-    if (tag as usize) < NUM_PATTERNS {
-        z[sel(tag as usize)] = Goldilocks::ONE;
-    }
-    if tag == 15 {
-        let k = regs_t[14].canonicalize().as_u64() as usize;
-        if k < NUM_ROUNDS {
-            z[round_sel(k)] = Goldilocks::ONE;
-        }
-        if k < NUM_ROUNDS - 1 {
-            z[IDX_KAPPA] = Goldilocks::ONE;
-        }
-        if let Some(c) = caps {
-            z[cap_k(0)..cap_k(8)].copy_from_slice(&c.k);
-            z[cap_k1(0)..cap_k1(8)].copy_from_slice(&c.k1);
-        }
-        if (PARTIAL_FIRST..PARTIAL_FIRST + NUM_PARTIAL).contains(&k) {
-            let rc = partial_rc(k - PARTIAL_FIRST);
-            z[IDX_PI] = Goldilocks::ONE;
-            z[IDX_RC] = rc;
-            z[IDX_Y] = (regs_t[4] + rc).inv();
-        }
-    }
-    CCSWitness { z }
-}
-
-/// Test witness from z-index assignments: `vals` are (z-index, value) pairs
-/// over the register columns (`reg_t`, `reg_t1`); selectors and flags are
-/// derived from r0/r14 exactly as for a real trace pair.
-#[cfg(test)]
-pub(crate) fn test_witness(vals: &[(usize, u64)]) -> CCSWitness {
-    let mut regs = [[Goldilocks::ZERO; 16]; 2];
-    for &(idx, v) in vals {
-        regs[idx / 16][idx % 16] = Goldilocks::new(v);
-    }
-    universal_witness(&regs[0], &regs[1], None)
-}
+mod witness;
+pub use witness::*;
 
 #[cfg(test)]
 mod tests;
-
-/// Registers of a synthetic Poseidon2 round row: the post-round state `k`
-/// laid out as nox lays out a hash row (r0 = 15, rate in r4-r7 / r10-r13,
-/// r14 = k), everything else zero.
-pub fn poseidon_regs(state: &[Goldilocks; 16], k: usize) -> [Goldilocks; 16] {
-    let mut r = [Goldilocks::ZERO; 16];
-    r[0] = Goldilocks::new(15);
-    r[4..8].copy_from_slice(&state[0..4]);
-    r[10..14].copy_from_slice(&state[4..8]);
-    r[14] = Goldilocks::new(k as u64);
-    r
-}
-
-/// Capacity columns from two full 16-element states.
-pub fn capacity(state_k: &[Goldilocks; 16], state_k1: &[Goldilocks; 16]) -> Capacity {
-    let mut c = Capacity::default();
-    c.k.copy_from_slice(&state_k[8..16]);
-    c.k1.copy_from_slice(&state_k1[8..16]);
-    c
-}
-
-/// The universal witness of one synthetic Poseidon2 transition
-/// state_k → state_{k+1} (round index k, 0..24) — the row shape shared by
-/// the Fiat-Shamir transcript replay and the BBG root chain.
-pub fn poseidon_witness(
-    state_k: &[Goldilocks; 16],
-    state_k1: &[Goldilocks; 16],
-    k: usize,
-) -> CCSWitness {
-    let caps = capacity(state_k, state_k1);
-    universal_witness(
-        &poseidon_regs(state_k, k),
-        &poseidon_regs(state_k1, k + 1),
-        Some(&caps),
-    )
-}

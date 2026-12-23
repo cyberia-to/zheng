@@ -16,7 +16,7 @@ master carries the repaired proof system: crate `zheng` 0.4.0, promoted from `re
 
 | item | state on master |
 |---|---|
-| hemera | the crate pins `cyber-hemera` 0.3 (0.3.1: 4 + 4 full rounds, 16 partial rounds with the inverse S-box). the frozen material is hemera 0.4 (hemera#15: x⁷ in every round, 6 + 6 + 48 rounds). zheng moves to it in the draft sweep #69/#73, which waits on the owner's L3b decision (#78: keep the 64 KiB gate; #79: raise it to 72 KiB). every gadget, constraint count and number on this page is hemera 0.3.1 |
+| hemera | the crate pins `cyber-hemera` 0.4 (hemera#15: x⁷ in every round, 6 + 6 full and 48 partial rounds, frozen 2026-10-16). the L3b decision is option (i): the final wrap level at `10f:32:5` keeps the 64 KiB gate. every gadget and constraint count on this page is hemera 0.4; the measured times and sizes below were taken under hemera 0.3.1 and are named by their audit |
 | statement binding | the verifier recompiles the relation from the program and pins `z[0] = 1`, inputs, outputs and cycles itself; verifying keys are derived by the verifier and absorbed into the transcript. attack fixtures (forged io, forged program, zeroed constant, meaningless witness) are in `rs/tests/attack_fixtures.rs` |
 | challenges | Fp3 (`Transcript::squeeze_fp3`), about 192 bits |
 | soundness ledger | `specs/soundness.md`. conjectured rows remain: the relation compiler (tested, not proven), the hash, program binding by digest, and IVC/wrap composition (recursive Fiat–Shamir). so the repair's release gate (no conjectured row) is not passed |
@@ -37,9 +37,9 @@ the phases, what is on master and what is in flight: [roadmap](roadmap/README.md
 | 3 | state-public v3 | profile 0, plus every read authenticated under the statement's state root | `execution::state` |
 | 4 | machine | the nox machine as one step relation, accumulated per segment and decided by one WHIR opening; the proof grows with the segments | `machine`, `accumulate` |
 | 5 | recursive | IVC: each step's relation verifies the previous step; constant in the number of steps | `recursion::ivc` |
-| 6 | wrapped | profile 5's final verifier, proved by three wrap levels; at most 64,213 B over every transcript | `recursion::wrap` |
+| 6 | wrapped | profile 5's final verifier, proved by three wrap levels; at most 64,129 B over every transcript | `recursion::wrap` |
 
-measured on code revision a076137 (Apple M4 Max, 16 threads; sizes are deterministic, times are single-machine medians on a shared machine). the receipt, with load, commands and envelope hashes, is [audit/consistency-2026-10-27.md](audit/consistency-2026-10-27.md):
+measured on code revision a076137, under hemera 0.3.1 (Apple M4 Max, 16 threads; sizes are deterministic, times are single-machine medians on a shared machine). the receipt, with load, commands and envelope hashes, is [audit/consistency-2026-10-27.md](audit/consistency-2026-10-27.md):
 
 | profile | statement | envelope | prove | verify | command |
 |---|---|---|---|---|---|
@@ -56,7 +56,7 @@ the goal set by the owner on 2026-10-09: any nox computation in at most 64 KB, p
 
 ## build
 
-zheng builds against sibling checkouts through path dependencies (`../../<repo>` from `rs/` and `cli/`). master needs the hemera 0.3 revisions of its siblings, because the tips of nox `release/0.4` and lens `release/0.2` already require hemera 0.4. clone the stand side by side:
+zheng builds against sibling checkouts through path dependencies (`../../<repo>` from `rs/` and `cli/`). this tier needs the hemera 0.4 revisions of its siblings: the heads of the landing set (hemera#28, nox#47, lens#43), which carry `cyber-hemera` 0.4 and land together with it. clone the stand side by side:
 
 ```
 mkdir zheng-stand
@@ -69,9 +69,9 @@ git clone https://github.com/cyberia-to/lens
 git clone https://github.com/cyberia-to/tade
 git clone https://github.com/cyberia-to/honeycrisp
 git -C strata checkout 5ef0c84d155ef07f9a6f33ec0ee4db6b20896bc3
-git -C hemera checkout fd55f99a17408c1f5a65d51c1ea73a6c60906f53
-git -C nox checkout 12adaf886edc3f942d10b10a30b39b6d942405af
-git -C lens checkout b1040c286912d6882f618a0490a09788cd30a542
+git -C hemera checkout 948856862352038558538e6049b5f677413f1bc0
+git -C nox checkout 3447456c3b03fa068fa07fd02868da95a24972cb
+git -C lens checkout d6dcc3f2ad2186466d639518f71cecf6fb928d96
 git -C tade checkout 778dc6f7fa1bf1176d436a27686e8393c8f81db7
 git -C honeycrisp checkout 595ce26265e52365b23a502c19215f6de8a11758
 cd zheng
@@ -80,9 +80,9 @@ cd zheng
 | sibling | revision | what it is |
 |---|---|---|
 | strata | 5ef0c84 (`main`) | `strata-nebu` 0.1.1, the field |
-| hemera | fd55f99 (`main`) | `cyber-hemera` 0.3.1 |
-| nox | 12adaf8 (`release/0.4`, before nox#31 moved it to hemera 0.4) | `cyber-nox` 0.3.0 |
-| lens | b1040c2 (`release/0.2`, before lens#37 moved it to hemera 0.4) | `cyber-lens` 0.2.0, `cyber-lens-gpu` 0.1.1 |
+| hemera | 9488568 (`feat/hemera-0.4-tier`, hemera#28) | `cyber-hemera` 0.4.0 |
+| nox | 3447456 (`feat/hemera-0.4-tier`, nox#47) | `cyber-nox` 0.3.0 on hemera 0.4 |
+| lens | d6dcc3f (`feat/hemera-0.4-tier`, lens#43) | `cyber-lens` 0.2.0, `cyber-lens-gpu` 0.1.1 on hemera 0.4 |
 | tade | 778dc6f (`main`) | `tade` 0.1.0, the CLI's chunk stream |
 | honeycrisp | 595ce26 (`main`) | `aruminium`, Metal for lens's GPU backend |
 

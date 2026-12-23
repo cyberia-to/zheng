@@ -18,7 +18,7 @@ the shipped design replaces it with hash-based accumulation of Reed–Solomon ev
 |---|---|
 | decider proof size | decider 44–93 KB measured (one WHIR opening of an Fp3 word, ℓ = 14…21; `audit/accumulation-2026-10.md`) |
 | decider verify time | goal ≤ 1 ms; decider verify 3.1–4.6 ms measured (hash.tri, merkle-32; whole machine proof 5–40 ms, linear in segments) |
-| constant-size proof of a run | profile 6: final proof ≤ 64,213 B over every transcript (`audit/proof-stack-review-2026-10.md`), verify 1.9–2.2 ms with keys loaded (`audit/ivc-speed-2026-10.md`); goal ≤ 64 KB, ≤ 1 ms |
+| constant-size proof of a run | profile 6: final proof ≤ 64,129 B over every transcript (`audit/proof-stack-review-2026-10.md`), verify 2.55 ms for add.tri under hemera 0.4 (`audit/wrap-frontier-hemera-0.4-2026-10-26.md`); goal ≤ 64 KB, ≤ 1 ms |
 
 when to decide is unchanged in spirit: the accumulator keeps absorbing steps (signal, block, epoch) and is decided once where an outside party needs a proof.
 

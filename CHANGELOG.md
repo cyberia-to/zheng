@@ -39,9 +39,17 @@ the receipt is `audit/consistency-2026-10-27.md`. crates.io stops at
   relation for any program; hash-based accumulation of Reed–Solomon claims
   and one WHIR decider; `accumulate::ccs` folds statements of one CCS into
   one decider.
-- **Recursion (#53, #56, #58, #61, #63, #65):** IVC over the machine
-  (profile 5) and the wrap chain to a final proof ≤ 64,213 B over every
-  transcript (profile 6, chain `4i:16,7i:22,9f:26`), program bound by digest.
+- **hemera 0.4 (#82, the owner's word of 2026-12-21).** The crate pins
+  `cyber-hemera` 0.4 (hemera#15: x⁷ in every round, 6 + 48 + 6 rounds) with
+  nox 0.3 and cyber-lens 0.2. Every gadget, layout, golden and figure moves
+  with it: the hash relation's 61-row block, the four-column S-box witness, a
+  six-row circuit permutation block (`circuit::layout::PERM_ROWS`), and the
+  IVC and wrap keys.
+- **Recursion (#53, #56, #58, #61, #63, #65, #82):** IVC over the machine
+  (profile 5) and the wrap chain to a final proof ≤ 64,129 B over every
+  transcript (profile 6, chain `4i:16,7i:22,10f:32:5`, L3b option (i); the
+  frontier and the end-to-end prover time are in
+  `audit/wrap-frontier-hemera-0.4-2026-10-26.md`), program bound by digest.
 - **Prover backends (#59, #62):** proving runs on lens's CPU, Metal and
   WebGPU backends with the same proof bytes; verifiers make no backend
   calls.
@@ -62,11 +70,11 @@ the receipt is `audit/consistency-2026-10-27.md`. crates.io stops at
 
 ### Known — not in 0.4.0
 
-- **hemera 0.3.1.** The crate pins `cyber-hemera` 0.3 and every gadget,
-  layout, golden and figure is on hemera 0.3.1. The frozen material is
-  hemera 0.4 (hemera#15, frozen 2026-10-16); the move is zheng#69/#73
-  (draft), whose 64 KiB final-proof bound waits for the owner's L3b decision
-  (#78 keeps 64 KiB, #79 raises the gate to 72 KiB).
+- **The final wrap level is slow to prove.** `10f:32:5` keeps the 64 KiB
+  gate at the price of the prover: rate 1/1024 and 2^32 grinding make the
+  final level the longest step of profile 6: 7,003 s and 20.2 GB on 16
+  threads of an M4 Max, to a 62,945 B final proof (`audit/
+  wrap-frontier-hemera-0.4-2026-10-26.md` § galapot, 2026-12-22).
 - **Verify ≤ 1 ms is met by no profile** (profile 1 under 10 ms at
   hash.tri; profile 6 5.3–5.7 ms on one thread).
 - **Conjectured ledger rows remain:** the relation compiler, the hash, the

@@ -1,9 +1,9 @@
 //! The hemera node jet as a gadget: the compiler meets the node formula
 //! (`super::super::node`) and emits one permutation over the eight limbs
-//! and the flags instead of compiling the formula's arithmetic. The gadget
-//! is the same function (hemera's permutation, `hash_permute`, checked
-//! against native nox in `node_tests`) and charges the formula's constant
-//! nox cost, so the relation's output and cycles are nox's.
+//! and the flags instead of compiling the formula's arithmetic. The
+//! gadget is the same function (hemera's permutation, `hash_permute`,
+//! checked against native nox in `node_tests`) and charges the formula's
+//! constant nox cost, so the relation's output and cycles are nox's.
 use super::*;
 
 fn atom(v: &Value) -> Result<Value, RelationError> {

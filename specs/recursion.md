@@ -24,7 +24,7 @@ checked by the next step's circuit and only the last step's travel.
 ## objects
 
 - parameters (`Params`): WHIR parameters of every committed word
-  (profile 6: rate 1/8, 16 grinding bits — `ivc::SHIPPED_RATE`,
+  (profile 6: rate 1/16, 16 grinding bits — `ivc::SHIPPED_RATE`,
   `SHIPPED_POW`), the step size `2^n` rows (`n = 15`), `ℓ = n + 6` variables per word, the
   accumulation configuration for four input words (`AccConfig::derive`
   with `m = 4`).
@@ -74,12 +74,12 @@ Four row kinds over the 49 + 54 circuit columns:
 - ARITH: four gates a row, `out = qm·x·(y + qs·z) + qa·x + qb·y +
   qc·z + qk` over Fp3, each a compute, an assertion (`out` unused, the
   value must be zero when `live`) or a free witness;
-- PERM: a hemera permutation in four rows (input and states after
-  rounds 0, 1; after rounds 2, 3 and the 16 partial-round inverses; after
-  rounds 20–22; the output) — 160 constraints of degree ≤ 8 — the hemera
-  0.3.1 layout this crate pins; the frozen hemera 0.4 (60 x⁷ rounds, no
-  inverse witness) needs a re-cut PERM block, done on the draft sweep
-  zheng#69 / #73 and not on this branch; the input
+- PERM: a hemera 0.4 permutation in six rows, three 16-lane states a row
+  (`circuit::layout::PERM_ROWS`): row 0 the input and the states after full
+  rounds 0, 1; row 1 after rounds 2, 3, 4; row 2 after round 5 and the
+  S-box outputs of partial rounds 0–31; row 3 the S-box outputs of partial
+  rounds 32–47 and the states after full rounds 6, 7; row 4 after rounds
+  8, 9, 10; row 5 the output; the input
   of a block is fixed by flags on the row before it: rate lanes kept,
   zeroed or bound to memory; capacity chained, fresh with a tag, or a
   Merkle node whose current digest comes from the previous output and
@@ -255,13 +255,16 @@ evaluates `u_λ` slot by slot: with `ℓ − fv ≤ n` every cell of one slot
 shares its row's `eq(α, ·)` factor, so the term is one product per slot
 and a Horner sum over the reads (`wrap::wiring`).
 
-The chain shipped (`wrap::SHIPPED` = `4i:16,7i:22,9f:26`): the IVC proof
-(rate 1/8, `ivc::SHIPPED_RATE`, steps of `2^15` rows, 4-ary trees) →
-inner 1/16 grinding 16 bits (the IVC final verifier, 48,453 of 2^16 rows) → inner 1/128 grinding 22 (2^15 rows) → final
-1/512 grinding 26 (2^14 rows). The final level's circuit size (≤ 2^14,
-so `ℓ = 20`) fixes the inner level's rate: a lower rate adds queries the
+The chain shipped (`wrap::SHIPPED` = `4i:16,7i:22,10f:32:5`): the IVC proof
+(rate 1/16, `ivc::SHIPPED_RATE`, steps of `2^15` rows, 4-ary trees) →
+inner 1/16 grinding 16 bits (the IVC final verifier, 55,284 of 2^16 rows) → inner 1/128 grinding 22 (33,798 of 2^16 rows) → final
+1/1024 grinding 32, folding factor 5 (23,922 rows, so 2^15 and `ℓ = 21`).
+The row counts are hemera 0.4's, measured end to end by `wrap_bench add.tri` at zheng 5b7f8ba
+and the shipped IVC rate 1/16 (galapot, 2026-12-22, `audit/wrap-frontier-hemera-0.4-2026-10-26.md`);
+the frontier sweep of that page, at an earlier revision, counts one row fewer at each of these two levels.
+The final level's circuit size fixes the inner level's rate: a lower rate adds queries the
 final circuit verifies; the base-field key (a key leaf of 6 permutations
-instead of 11) makes 1/128 fit — 16,230 of 16,384 rows; the final rate and grinding fix the
+instead of 11) keeps the inner levels small; the final rate and grinding fix the
 proof's bytes (`examples/wrap_plan`, `examples/wrap_chain` plan a chain
 without proving). Size gate. The outermost proof's size is bounded by construction,
 not measured: every message shape is fixed by the final key and a
@@ -269,13 +272,18 @@ multi-opening of `q` leaves carries at most `Σ_levels (a·n_{l+1} − n_l)`
 siblings with `n_l = min(q, nodes at level l)` (`whir::wire::max_siblings`,
 exact). The gate: `wrap::max_proof_bytes(final key)` ≤ 64 KiB
 (`wrap::MAX_FINAL_BYTES` = 65,536), hard, by key — the shipped chain
-64,213 B (`wrap::tests::the_shipped_final_proof_is_at_most_64_kib_over_every_transcript`);
+64,129 B, 128.07 bits at the weakest row (`wrap::tests::the_shipped_final_proof_is_at_most_64_kib_over_every_transcript`;
+`audit/wrap-frontier-hemera-0.4-2026-10-26.md`). The price is the prover: on
+galapot (M4 Max, 16 threads, 2026-12-22) the final level proves `add.tri` in
+7,003 s and 20.2 GB, and the final envelope is 62,945 B (the audit's section
+"galapot, 2026-12-22"). On 4 threads it did not finish within 355 min (job
+121611993667 of zheng run 40334403053);
 `FinalProof::from_bytes` refuses longer input and profile 6 refuses a
 final key over the gate. A profile-6 envelope adds its header (11 B), format byte and
 chain (37 B), the statement (program digest 32 B, inputs, output tokens,
 cycles, budget, state) and the proof's length varint (3 B): it is ≤ 64 KiB
-over every transcript whenever the encoded statement takes ≤ 1,272 B
-(65,536 − 64,213 − 51; small programs take ≈ 0.6–0.9 KB); a larger statement
+over every transcript whenever the encoded statement takes ≤ 1,356 B
+(65,536 − 64,129 − 51 = 1,356 B; small programs take ≈ 0.6–0.9 KB); a larger statement
 (many inputs or outputs) can push the envelope past 64 KiB while the
 proof stays under its gate. A verifying key travels as bytes (`WrapKey::vk_bytes`,
 pinned by `vk_digest`): it verifies, it does not prove.
@@ -316,8 +324,8 @@ is conjectured, as for every deployed recursive proof system.
 - the second verifier: the whole verifier as a nox program in Trident,
   agreeing with Rust on every fixture (soft3
   `projects/proof-system-repair.md` §3, phase 3; trident `lib/std/zheng`).
-- the verify goal: ≤ 1 ms; profile 6 verifies in 1.9–2.2 ms with its keys
-  loaded (`audit/ivc-speed-2026-10.md`).
+- the verify goal: ≤ 1 ms; profile 6 verifies add.tri in 2.55 ms under
+  hemera 0.4 (`audit/wrap-frontier-hemera-0.4-2026-10-26.md`).
 
 ## envelope
 
