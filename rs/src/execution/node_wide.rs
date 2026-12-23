@@ -11,13 +11,18 @@
 //!
 //! as the 8-limb digest noun `[[[o0 o1] [o2 o3]] [[o4 o5] [o6 o7]]]`, where
 //! `L` and `R` are 8-limb digest nouns of the same shape. This is hemera's
-//! sponge over two rate blocks of eight canonical limbs each — the
-//! "children absorbed as elements, two permutations at width 16"
-//! construction soft3's § 11.4 names: the byte sponge `W(D_NODE ‖ L ‖ R)`
-//! of that section packs seven bytes a lane and costs four permutations
-//! per node; this jet costs two, and adopting it for the pool's tree is a
-//! format decision soft3 takes before genesis (a re-blessing), never
-//! after. The flags lane separates the wide node from every narrow
+//! sponge over two rate blocks of eight canonical limbs each. soft3's
+//! § 11.4 specifies the byte sponge `node(L, R) = W(D_NODE ‖ L ‖ R)` — seven
+//! bytes a lane, four permutations a node — and names, without adopting it,
+//! an alternative: "a dedicated wide node jet (children absorbed as
+//! elements, two permutations at width 16, one at width 24) would be a
+//! different format and can only be adopted with a re-blessing before
+//! genesis, never after." This jet absorbs the children as elements in two
+//! permutations at width 16; it has no third permutation at width 24,
+//! which it does not need — `out[0..8]`, the second permutation's rate, is
+//! the whole 64-byte digest. Whether the pool's tree takes it is that
+//! re-blessing, which soft3 decides before genesis, never after.
+//! The flags lane separates the wide node from every narrow
 //! hemera input: [`FLAGS_NODE`] and [`FLAGS_ROOT`] set the `WIDE` bit
 //! (`1 << 3`), unused by hemera's tree flags.
 //!
