@@ -410,7 +410,7 @@ fn the_shipped_wrap_levels_reach_128_bits_and_their_interactive_rows_are_stated(
     let mut weakest = Vec::new();
     for (rate, pow, n, mode, reads) in [
         (4u8, 16u8, 16usize, Mode::Inner, 0usize),
-        (7, 22, 15, Mode::Inner, 0),
+        (7, 22, 16, Mode::Inner, 0),
         (10, 32, 15, Mode::Final, 1 << 18),
     ] {
         let mut whir = base;
@@ -478,12 +478,12 @@ fn the_shipped_wrap_levels_reach_128_bits_and_their_interactive_rows_are_stated(
     }
     // the figures `specs/soundness.md` and the audit state, under the
     // rebalanced schedule (`whir::schedule`; `audit/ivc-speed-2026-10.md`):
-    // weakest 128.09 / 128.24 / 128.07, interactively 110.23 / 104.24 /
+    // weakest 128.09 / 128.26 / 128.07, interactively 110.23 / 106.26 /
     // 96.07 (final: `shift_2` after round 1's 32-bit query grinding) — five input words at each
     // inner level (`audit/proof-stack-review-2026-10.md` D1)
     for (got, want) in weakest
         .iter()
-        .zip([(128.09, 110.23), (128.24, 104.24), (128.07, 96.07)])
+        .zip([(128.09, 110.23), (128.26, 106.26), (128.07, 96.07)])
     {
         assert!(
             (got.0 - want.0).abs() < 0.01 && (got.1 - want.1).abs() < 0.01,

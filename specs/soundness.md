@@ -127,8 +127,8 @@ inner 1/16 with 16 grinding bits (2^16 rows), inner 1/128 with 22 (2^16),
 final 1/1024 with 32, folding factor 5 (2^15) — weakest rows 128.09 / 128.26 / 128.07: levels 0
 and 1 of the derived keys asserted by `tests/proof_stack_review.rs`
 (`(128.09, 110.23), (128.26, 106.26)`), the final level by `wrap::review`
-(`(128.07, 96.07)`); `wrap::review`'s shape model of the middle level, which keys
-the opening by shape alone, asserts 128.24 / 104.24 there) and by
+(`(128.07, 96.07)`), whose shape model asserts the same 128.26 / 106.26 for
+the middle level at 2^16 rows) and by
 `examples/wrap_bench` for the derived keys. Every field-native schedule
 keeps lens's queries per round and re-chooses per round the Johnson
 regime, OOD count and fold/query grinding for the least grinding work
