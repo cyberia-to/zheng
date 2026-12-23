@@ -22,7 +22,8 @@
 //! bit-decomposed and hashed by two permutations, then the pair node and
 //! the sponge, 24 permutations and 512 bit wires for two digests), one
 //! node is one permutation and no bit wires. The two are different
-//! functions: a program chooses which tree it verifies.
+//! functions: a program chooses which tree it verifies. The wide node of
+//! the pool's tree (64-byte digests, two permutations) is [`wide`].
 use super::ExecutionNoun as N;
 use hemera::field::Goldilocks as H;
 use std::sync::OnceLock;
@@ -35,25 +36,25 @@ pub const COST: u64 = 19_105;
 pub const FLAGS_NODE: u64 = 2;
 pub const FLAGS_ROOT: u64 = 3;
 
-fn at(v: u64) -> N {
+pub(crate) fn at(v: u64) -> N {
     N::Atom(v)
 }
-fn pr(a: N, b: N) -> N {
+pub(crate) fn pr(a: N, b: N) -> N {
     N::Pair(Box::new(a), Box::new(b))
 }
-fn ax(n: u64) -> N {
+pub(crate) fn ax(n: u64) -> N {
     pr(at(0), at(n))
 }
-fn q(x: N) -> N {
+pub(crate) fn q(x: N) -> N {
     pr(at(1), x)
 }
 fn op(tag: u64, a: N, b: N) -> N {
     pr(at(tag), pr(a, b))
 }
-fn compose(s: N, f: N) -> N {
+pub(crate) fn compose(s: N, f: N) -> N {
     op(2, s, f)
 }
-fn cons(a: N, b: N) -> N {
+pub(crate) fn cons(a: N, b: N) -> N {
     op(3, a, b)
 }
 fn branch(test: N, yes: N, no: N) -> N {
@@ -76,7 +77,7 @@ fn sub(parent: u64, rel: u64) -> u64 {
 }
 
 /// A balanced tree of 16 lanes: lane `i` at relative axis `16 + i`.
-fn tree16(mut lanes: Vec<N>, join: fn(N, N) -> N) -> N {
+pub(crate) fn tree16(mut lanes: Vec<N>, join: fn(N, N) -> N) -> N {
     debug_assert_eq!(lanes.len(), 16);
     while lanes.len() > 1 {
         let mut next = Vec::with_capacity(lanes.len() / 2);
@@ -277,7 +278,7 @@ fn schedule_parts() -> [N; 3] {
 
 /// The environment every node formula carries in its subject:
 /// `[LIB [A [B C]]]` — the library and the three schedule parts.
-fn env() -> N {
+pub(crate) fn env() -> N {
     let [a, b, c] = schedule_parts();
     pr(library(), pr(a, pr(b, c)))
 }
@@ -295,7 +296,7 @@ fn run_part(part: u64) -> N {
 }
 
 /// The whole permutation on `[S ENV]`: the three schedule parts in turn.
-fn permutation() -> N {
+pub(crate) fn permutation() -> N {
     let mut f = run_part(ENV_PARTS[0]);
     for part in &ENV_PARTS[1..] {
         f = compose(cons(f, ax(3)), q(run_part(*part)));
@@ -357,6 +358,9 @@ pub fn digest_noun(d: [u64; 4]) -> N {
 
 #[path = "node_jet.rs"]
 pub mod jet;
+
+#[path = "node_wide.rs"]
+pub mod wide;
 
 #[cfg(test)]
 #[path = "node_tests.rs"]
