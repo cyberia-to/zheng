@@ -97,7 +97,7 @@ two rate blocks: `s = permute(L ‖ 0 ‖ flags ‖ 0⁶)`, then
 `out = permute((s[0..8] + R) ‖ s[8..16])`, and the digest is `out[0..8]` as a
 digest noun (`node::wide::native`). Both flag values, `FLAGS_NODE` and
 `FLAGS_ROOT`, are the narrow node's values with the `WIDE` bit (`1 << 3`)
-set, so a wide node's permutation input never equals a narrow node's, a
+set, so a wide node's first permutation input never equals a narrow node's, a
 leaf's or the hash opcode's. Its cost is `node::wide::COST` = 38,232 cycles
 for every input. When the compiler evaluates a formula equal to it, token for
 token, it emits two permutation gadgets and one lane-wise addition and

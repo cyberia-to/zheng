@@ -114,6 +114,14 @@ pub fn digest_noun(d: [u64; 8]) -> N {
 
 /// The wide node as a nox jet (`super::jet`'s shape: dispatch on the
 /// formula's digest, charge [`COST`], decline off shape).
+///
+/// The scaffolding is copied from `node_jet.rs`, not shared with it: the
+/// two differ in the digest width throughout — `limbs8` reads two
+/// hash-data halves where the narrow jet reads one, `operands` carries
+/// `[u64; 8]` children, and the body packs the output back into two
+/// halves — so sharing it would mean threading a width parameter through
+/// the key, the registration, `admit` and the jet body for two call
+/// sites. A third width is when to share it.
 pub mod jet {
     use super::{COST, N, formula, native};
     use nebu::Goldilocks as F;

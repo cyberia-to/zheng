@@ -136,6 +136,62 @@ fn the_nox_jet_equals_the_formula_and_declines_off_shape() {
     }
 }
 
+#[test]
+fn the_nox_jet_fires() {
+    // an 8,192-slot arena holds the jetted wide node — the formula and
+    // the subject are 2,770 nouns and the jet allocates the output and a
+    // pair on top of them — while the pure formula, two permutations of
+    // sixteen lanes, needs tens of thousands and runs out
+    fn run(jets: bool) -> Option<u64> {
+        let f = formula().clone();
+        std::thread::Builder::new()
+            .stack_size(1 << 26)
+            .spawn(move || {
+                let mut r = Box::new(nox::Reduction::<{ 1 << 13 }>::new());
+                fn into<const S: usize>(r: &mut nox::Reduction<S>, n: &N) -> nox::Order {
+                    match n {
+                        N::Atom(v) => r.atom(F::new(*v)).expect("arena"),
+                        N::Pair(a, b) => {
+                            let (a, b) = (into(r, a), into(r, b));
+                            r.pair(a, b).expect("arena")
+                        }
+                    }
+                }
+                let s = into(
+                    &mut r,
+                    &subject(
+                        [1, 2, 3, 4, 5, 6, 7, 8],
+                        [9, 10, 11, 12, 13, 14, 15, 16],
+                        FLAGS_ROOT,
+                    ),
+                );
+                let f = into(&mut r, &f);
+                let mut registry = nox::JetRegistry::empty();
+                if jets {
+                    jet::register(&mut registry);
+                }
+                let calls = nox::call::NullCalls;
+                match nox::reduce_with_registry(
+                    &mut r,
+                    s,
+                    f,
+                    1 << 40,
+                    &calls,
+                    &mut nox::trace::NoTrace,
+                    &registry,
+                ) {
+                    nox::Outcome::Ok(_, left) => Some((1 << 40) - left),
+                    _ => None,
+                }
+            })
+            .unwrap()
+            .join()
+            .unwrap()
+    }
+    assert_eq!(run(true), Some(COST));
+    assert_eq!(run(false), None);
+}
+
 /// The compiled relation (two permutation gadgets) is the formula: output
 /// and cycles on random subjects, every limb an input.
 #[test]

@@ -98,10 +98,10 @@ const EXT: u64 = 2;
 const INT: u64 = 3;
 const FULL: u64 = 4;
 const PARTIAL: u64 = 5;
-pub(crate) const ROUNDS: u64 = 6;
+const ROUNDS: u64 = 6;
 
 /// The axis of library entry `j` in a subject `[data LIB]`.
-pub(crate) fn lib(j: u64) -> u64 {
+fn lib(j: u64) -> u64 {
     sub(3, (1 << (j + 2)) - 2)
 }
 
@@ -237,7 +237,7 @@ fn rounds() -> N {
 /// ended by `[2 0]`: the initial external layer and the first 20 rounds,
 /// then 20, then the last 20 (three short lists keep the formula's
 /// nesting below the program depth limit).
-pub(crate) fn schedule_parts() -> [N; 3] {
+fn schedule_parts() -> [N; 3] {
     use crate::machine::hemera::{PARTIAL_FIRST, ROUNDS as TOTAL, RP, is_full};
     let rc = hemera::constants::ROUND_CONSTANTS_U64;
     let entry = |round: usize| {
