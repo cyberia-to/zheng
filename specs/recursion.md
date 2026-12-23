@@ -257,9 +257,11 @@ and a Horner sum over the reads (`wrap::wiring`).
 
 The chain shipped (`wrap::SHIPPED` = `4i:16,7i:22,10f:32:5`): the IVC proof
 (rate 1/16, `ivc::SHIPPED_RATE`, steps of `2^15` rows, 4-ary trees) →
-inner 1/16 grinding 16 bits (the IVC final verifier, 55,284 of 2^16 rows) → inner 1/128 grinding 22 (33,797 of 2^16 rows) → final
-1/1024 grinding 32, folding factor 5 (23,921 rows, so 2^15 and `ℓ = 21`).
-The row counts are hemera 0.4's, from `wrap_chain 4i:16,7i:22,10f:32:5` (galapot, 2026-12-22, zheng#82).
+inner 1/16 grinding 16 bits (the IVC final verifier, 55,284 of 2^16 rows) → inner 1/128 grinding 22 (33,798 of 2^16 rows) → final
+1/1024 grinding 32, folding factor 5 (23,922 rows, so 2^15 and `ℓ = 21`).
+The row counts are hemera 0.4's, measured end to end by `wrap_bench add.tri` at zheng 5b7f8ba
+and the shipped IVC rate 1/16 (galapot, 2026-12-22, `audit/wrap-frontier-hemera-0.4-2026-10-26.md`);
+the frontier sweep of that page, at an earlier revision, counts one row fewer at each of these two levels.
 The final level's circuit size fixes the inner level's rate: a lower rate adds queries the
 final circuit verifies; the base-field key (a key leaf of 6 permutations
 instead of 11) keeps the inner levels small; the final rate and grinding fix the

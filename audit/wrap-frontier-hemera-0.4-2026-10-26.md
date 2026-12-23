@@ -264,6 +264,7 @@ For part of the run, a `cargo test --workspace` of zheng shared the machine, so 
 
 - Whole run: 7,144 s wall, 81,987 s user. Peak memory footprint 20.2 GB (maximum resident 14.4 GB).
 - The final proof is 62,945 B, under its bound of 64,129 B and under the 64 KiB gate.
+- The IVC is the shipped one, rate 1/16 at 2^15 rows per step (`ivc::SHIPPED_RATE`). At this revision levels 1 and 2 count 33,798 and 23,922 rows. The sweeps above, run at earlier revisions of the tier, count one row fewer at each (23,921 for the final level at IVC 1/16). `wrap/mod.rs` and `specs/recursion.md` cite this run's counts.
 - Option (i)'s price is the final level: 7,003 s on 16 threads against 3,089 s for `9f:26` on 4 threads in round 1. Its grinding (2^32) dominates.
 
 ## remains

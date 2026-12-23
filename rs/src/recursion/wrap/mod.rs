@@ -77,9 +77,10 @@ use crate::air::{Air, Public, Shape, Vals};
 
 /// The shipped chain of levels over the IVC proof, innermost first, as
 /// the benches spell it (`<log inv rate><i|f>[:<grinding bits>[:<fold>]]`): inner
-/// 1/16 grinding 16 bits (2^16 rows), inner 1/128 grinding 22 (33,797 rows, so 2^16; its
+/// 1/16 grinding 16 bits (2^16 rows), inner 1/128 grinding 22 (33,798 rows, so 2^16; its
 /// key over the base field, `splitkey`), final 1/1024 grinding 32 with
-/// folding factor 5 (23,921 rows, so 2^15): the outermost proof is
+/// folding factor 5 (23,922 rows, so 2^15; both counts measured end to
+/// end at the shipped IVC rate 1/16 on galapot, 2026-12-22): the outermost proof is
 /// ≤ 64,129 B over every transcript ([`max_proof_bytes`] ≤
 /// [`MAX_FINAL_BYTES`]), 128.07 bits at the weakest row, so a profile-6
 /// envelope of a statement up to 1,356 B (65,536 − 64,129 − 51) fits
