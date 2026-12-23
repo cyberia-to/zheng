@@ -88,7 +88,9 @@ pub(super) const ROW_PI: usize = ROW_ROUND_SUM + 1;
 pub(super) const ROW_KAPPA: usize = ROW_PI + 1;
 pub(super) const ROW_RC: usize = ROW_PI + 2;
 pub(super) const ROW_PAT: usize = ROW_PI + 3; // + i, i ∈ 0..PAT_ROWS
-/// Pattern rows: the partial round's four S-box rows and 16 matmul rows.
+/// Pattern rows: the partial round's four S-box rows and 15 matmul rows
+/// (lane 0, then lanes 2..16; lane 1 is the shared sum), plus one spare
+/// row the partial round leaves empty.
 pub(super) const PAT_ROWS: usize = 20;
 
 // ── slots ────────────────────────────────────────────────────────────────────

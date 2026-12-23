@@ -153,7 +153,8 @@ the instance is built from 15 slot matrices and 6 product terms of fixed shape, 
  82      κ − s_15 + u_60                  {P}
  83      rc − Σ RC_j u_j                  {P}
 84..104  pattern rows: π × Poseidon2 partial round in slot family 0
-         (rows 84..88: the x⁷ S-box, rows 88..104: matmul_internal), every
+         (rows 84..88: the x⁷ S-box, rows 88..103: matmul_internal,
+         row 103 left empty by the partial round), every
          other pattern's gadgets in slot family 1 and {F,G,H,I}, sharing
          rows — at most one gate is live on a satisfying witness
 104..128 empty (the row count is a power of two for the Spartan IOP)

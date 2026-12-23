@@ -213,7 +213,7 @@ fn build() -> CCSInstance {
         b.prod(ROW_PAT + i, CDE0, IDX_PI, l, r);
         b.lin(ROW_PAT + i, A0, B0, IDX_PI, &[(*out, m1())]);
     }
-    // Rows 4..20: matmul_internal, sum = state_{k+1}[1] − DIAG[1]·state_k[1]:
+    // Rows 4..19: matmul_internal (row 19 stays empty), sum = state_{k+1}[1] − DIAG[1]·state_k[1]:
     //   i = 1:  state_{k+1}[0] − DIAG[0]·y − sum = 0
     //   i ≥ 2:  state_{k+1}[i] − DIAG[i]·state_k[i] − sum = 0
     let diag: Vec<Goldilocks> = MATRIX_DIAG_16.iter().map(|&d| hg(d)).collect();
