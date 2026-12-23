@@ -206,6 +206,11 @@ no single source file should exceed 500 lines. if it does, split it
 into submodules. entry point files (re-exports only) are the only
 exception.
 
+carried over the limit deliberately, since the hemera 0.4 port (zheng#82)
+added only doc text to them: `rs/src/ccs/mod.rs`, `rs/src/recursion/ivc.rs`,
+`rs/src/recursion/wrap/mod.rs`, `rs/src/recursion/wrap/review.rs`. The
+first two are split next (soft3 `tasks/t1-hemera-0.4-tier.md`).
+
 ## review passes
 
 invoke passes by number. on full audit — run all passes in parallel
