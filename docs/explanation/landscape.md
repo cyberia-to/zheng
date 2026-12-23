@@ -87,7 +87,7 @@ STARKs.
 | PLONK | universal ceremony | no | ~400 bytes | ~5 ms |
 | univariate [[STARK]] (FRI), production chains | transparent | yes | 150 KB – 1 MB | milliseconds to tens of ms |
 | zheng succinct (Spartan + WHIR), one hemera hash | transparent | yes | 16,756 B | < 10 ms |
-| zheng wrapped (profile 6), a nox run of any length | transparent | yes | ≤ 64,129 B | 1.9–2.2 ms |
+| zheng wrapped (profile 6), a nox run of any length | transparent | yes | ≤ 64,129 B | 2.55 ms |
 
 zheng's figures are measured on an Apple M4 Max, shared machine (soft3
 `audit/proof-latency-2026-10.md`; zheng `audit/ivc-speed-2026-10.md`);

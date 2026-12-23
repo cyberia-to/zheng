@@ -19,7 +19,7 @@ the shipped design ([[accumulation]], [[machine]]) accumulates Reed–Solomon ev
 | accumulator size | constant in steps: one root and 1 + s + t claims (38 at rate 1/64, 55 at 1/16); ≈ 1.6–2.1 KB compressed, 19–29 KB as encoded today |
 | decider proof | goal ≤ 64 KB; decider 44–93 KB measured (one WHIR opening of an Fp3 word, ℓ = 14…21; `audit/accumulation-2026-10.md`) |
 | decider verify | goal ≤ 1 ms; decider verify 3.1–4.6 ms measured (hash.tri, merkle-32; whole machine proof 5–40 ms, linear in segments) |
-| constant-size proof | accumulation alone leaves every step's openings with the verifier (profile 4 grows with the steps); IVC checks them inside the next step (profile 5), and the wrap chain compresses that to a final proof ≤ 64,129 B over every transcript (profile 6; `audit/proof-stack-review-2026-10.md`), verify 1.9–2.2 ms with keys loaded (`audit/ivc-speed-2026-10.md`) |
+| constant-size proof | accumulation alone leaves every step's openings with the verifier (profile 4 grows with the steps); IVC checks them inside the next step (profile 5), and the wrap chain compresses that to a final proof ≤ 64,129 B over every transcript (profile 6; `audit/proof-stack-review-2026-10.md`), verify 2.55 ms for add.tri under hemera 0.4 (`audit/wrap-frontier-hemera-0.4-2026-10-26.md`) |
 
 ## proof obligations
 
@@ -40,7 +40,7 @@ for these to share one accumulator, each must be stated as claims about RS-encod
 ```
 light client joins:
   1. download checkpoint (state root + one profile-6 proof of the run that produced it)
-  2. verify that proof (goal ≤ 1 ms; 1.9–2.2 ms measured)
+  2. verify that proof (goal ≤ 1 ms; 2.55 ms measured under hemera 0.4)
   3. request specific namespaces, verify against the committed state root
 ```
 
